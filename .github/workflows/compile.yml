@@ -53,7 +53,7 @@ jobs:
           cp -R Multi-Colors/addons/sourcemod/scripting/include/. include/
           cp sm-plugins/addons/sourcemod/scripting/include/trainingmsg.inc include/
           cp -R sm-ext-ripext/pawn/scripting/include/. include/
-          cp rcbot2/scripting/include/rcbot2.inc include/
+          cp -R rcbot2/scripting/include/. include/
           cp -R NavBot/scripting/include/. include/
 
       - name: Compile plugins
