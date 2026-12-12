@@ -23,14 +23,14 @@ StringMap  g_hItems;           // item name -> defindex
 StringMap  g_hAttributes;      // attribute name -> defindex
 IntMap     g_hItemsByDef;      // defindex -> item name
 IntMap     g_hAttributesByDef; // defindex -> attribute name
-IntMap     g_hItemClasses;     // defindex -> classname (items only)
+IntMap     g_hItemClasses;     // defindex -> classname
 
 public Plugin myinfo = 
 {
     name = "TF2 Item Schema",
     author = "Heapons",
     description = "API to manage TF2 items and attributes.",
-    version = "26w42c",
+    version = "26w50a",
     url = "https://github.com/Heapons/SM-Utilities"
 };
 
@@ -389,18 +389,35 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 			continue;
 		}
 
-		/* Leaf scalar value. Skip "name" field (used as JSON key, not stored in object). */
-		if (strcmp(fieldName, "name") == 0)
-		{
-			continue;
-		}
+        if (strcmp(fieldName, "name") == 0)
+        {
+            continue;
+        }
 
-		kv.GetString(NULL_STRING, value, sizeof(value));
-		if (value[0] != '\0')
-		{
-			SetFieldValue(kv, obj, fieldName, value, inAttributes);
-			any = true;
-		}
+        kv.GetString(NULL_STRING, value, sizeof(value));
+        if (value[0] != '\0')
+        {
+            if (inAttributes)
+            {
+                KvDataTypes type = kv.GetDataType(NULL_STRING);
+				switch (type)
+				{
+					case KvData_Int, KvData_Float:
+                	{
+                	    obj.SetFloat(fieldName, kv.GetFloat(NULL_STRING, 0.0));
+                	}
+					default:
+					{
+						obj.SetString(fieldName, value);
+					}
+				}
+            }
+            else
+            {
+                SetFieldValue(kv, obj, fieldName, value, inAttributes);
+            }
+            any = true;
+        }
 	}
 	while (kv.GotoNextKey(false));
 
@@ -474,38 +491,30 @@ void KvNodeToArray(KeyValues kv, JSONArray arr, bool inAttributes)
 
 void SetFieldValue(KeyValues kv, JSONObject obj, const char[] key, const char[] value, bool inAttributes)
 {
-	static const char boolFields[][32] =
+	KvDataTypes type = kv.GetDataType(NULL_STRING);
+	if (inAttributes)
 	{
-		"show_in_armory",
-		"enabled",
-		"propername",
-		"baseitem",
-		"hidden",
-		"stored_as_integer",
-		"can_affect_market_name"
-	};
-
-	for (int i = 0; i < sizeof(boolFields); i++)
-	{
-		if (strcmp(key, boolFields[i]) == 0)
+		switch (type)
 		{
-			obj.SetBool(key, value[0] == '1');
-			return;
+			case KvData_Int, KvData_Float:
+			{
+				obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
+			}
 		}
 	}
-
-	KvDataTypes type = kv.GetDataType(NULL_STRING);
-	if (inAttributes && (type == KvData_Int || type == KvData_Float))
+	else if (!inAttributes)
 	{
-		obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
-	}
-	else if (!inAttributes && type == KvData_Int)
-	{
-		obj.SetInt(key, kv.GetNum(NULL_STRING, 0));
-	}
-	else if (!inAttributes && type == KvData_Float)
-	{
-		obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
+		switch (type)
+		{
+			case KvData_Int:
+			{
+				obj.SetInt(key, kv.GetNum(NULL_STRING, 0));
+			}
+			case KvData_Float:
+			{
+				obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
+			}
+		}
 	}
 	else
 	{
@@ -702,18 +711,18 @@ bool ResolveClassName(JSONObject root, const char[] itemName, char[] buffer, int
 		}
 
 		if (prefab[0] != '\0' && root.HasKey("prefabs"))
-	{
-		JSONObject prefabs = view_as<JSONObject>(root.Get("prefabs"));
-		if (prefabs != null && prefabs.HasKey(prefab))
 		{
-			JSONObject prefabObject = view_as<JSONObject>(prefabs.Get(prefab));
-			if (prefabObject.GetString("item_class", buffer, maxlen) && buffer[0] != '\0')
+			JSONObject prefabs = view_as<JSONObject>(root.Get("prefabs"));
+			if (prefabs != null && prefabs.HasKey(prefab))
 			{
-				found = true;
+				JSONObject prefabObject = view_as<JSONObject>(prefabs.Get(prefab));
+				if (prefabObject.GetString("item_class", buffer, maxlen) && buffer[0] != '\0')
+				{
+					found = true;
+				}
+				delete prefabObject;
 			}
-			delete prefabObject;
-		}
-		delete prefabs;
+			delete prefabs;
 		}
 	}
 
@@ -731,15 +740,15 @@ bool ResolveClassName(JSONObject root, const char[] itemName, char[] buffer, int
 		}
 
 		if (prefab[0] != '\0' && root.HasKey("prefabs"))
-	{
-		JSONObject prefabs = view_as<JSONObject>(root.Get("prefabs"));
-		if (prefabs != null && prefabs.HasKey(prefab))
 		{
-			JSONObject prefabObject = view_as<JSONObject>(prefabs.Get(prefab));
-			found = ReadClassName(prefabObject, buffer, maxlen);
-			delete prefabObject;
-		}
-		delete prefabs;
+			JSONObject prefabs = view_as<JSONObject>(root.Get("prefabs"));
+			if (prefabs != null && prefabs.HasKey(prefab))
+			{
+				JSONObject prefabObject = view_as<JSONObject>(prefabs.Get(prefab));
+				found = ReadClassName(prefabObject, buffer, maxlen);
+				delete prefabObject;
+			}
+			delete prefabs;
 		}
 	}
 
