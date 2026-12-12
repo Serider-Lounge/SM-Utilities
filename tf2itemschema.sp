@@ -3,8 +3,18 @@
 #include <keyvalues>
 #include <ripext/json>
 #include <tf2itemschema>
+#include <multicolors>
 
 #define MAX_WEAPONS 48
+
+enum
+{
+	debug_prints,
+
+	MAX_CONVARS
+};
+
+ConVar g_Convars[MAX_CONVARS];
 
 char g_GameDir[64];
 char g_PathJSON[PLATFORM_MAX_PATH];
@@ -41,6 +51,8 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max
 
 public void OnPluginStart()
 {
+	g_Convars[debug_prints] = CreateConVar("tf2itemschema_debug_prints", "0", "Enable debug prints for TF2 Item Schema.", FCVAR_PLUGIN, true, 0.0, true, 1.0);
+
 	GetGameFolderName(g_GameDir, sizeof(g_GameDir));
 	BuildPath(Path_SM, g_PathJSON, sizeof(g_PathJSON), "data/sm_utilities/items_game.json");
 
@@ -884,6 +896,10 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 	if (defindex < 0)
 	{
 		defindex = LookupDefByName(g_hItems, itemName);
+		if (g_Convars[debug_prints].BoolValue)
+		{
+			CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] defindex: \x04%d", itemName, defindex);
+		}
 		if (defindex < 0)
 		{
 			return -1;
@@ -906,7 +922,8 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 
 	if (StrEqual(className, "saxxy", false))
 	{
-		switch (GetEntProp(client, Prop_Send, "m_iClass"))
+		int class = GetEntProp(client, Prop_Send, "m_iClass");
+		switch (class)
 		{
 			case 1: strcopy(className, sizeof(className), "tf_weapon_bat");
 			case 3: strcopy(className, sizeof(className), "tf_weapon_shovel");
@@ -931,6 +948,10 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 			default: strcopy(className, sizeof(className), "tf_weapon_fireaxe");
 		}
 	}
+
+	if (g_Convars[debug_prints].BoolValue)
+		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] classname: \x04%s", itemName, className);
+
 	ArrayList loadout = new ArrayList();
 	for (int i = 0; i < MAX_WEAPONS; i++)
 	{
@@ -946,6 +967,9 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 	int entity = CreateEntityByName(className);
 	if (entity == -1)
 	{
+		if (g_Convars[debug_prints].BoolValue)
+			CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Failed to create '\x04%s\x01' entity.", itemName, className);
+		
 		delete loadout;
 		return -1;
 	}
@@ -955,9 +979,15 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 	SetEntProp(entity, Prop_Send, "m_bInitialized", 1);
 	SetEntProp(entity, Prop_Send, "m_bValidatedAttachedEntity", 1);
 	SetEntPropEnt(entity, Prop_Data, "m_hOwner", client);
+	
+	if (g_Convars[debug_prints].BoolValue)
+		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Created entity \x04%d\x01 with: defindex \x04%d\x01, classname \x04%s\x01, level \x04%d\x01, initialized \x04%d\x01, validated \x04%d\x01, owner \x04%N", itemName, entity, GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex"), className, GetEntProp(entity, Prop_Send, "m_iEntityLevel"), GetEntProp(entity, Prop_Send, "m_bInitialized"), GetEntProp(entity, Prop_Send, "m_bValidatedAttachedEntity"), GetEntPropEnt(entity, Prop_Data, "m_hOwner"));
 
 	char scriptFile[PLATFORM_MAX_PATH];
 	FormatEx(scriptFile, sizeof(scriptFile), "scripts/%s.txt", className);
+	
+	if (g_Convars[debug_prints].BoolValue)
+		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Looking for script file: \x04%s\x01", itemName, scriptFile);
 
 	KeyValues kv = new KeyValues("WeaponData");
 	if (kv.ImportFromFile(scriptFile))
@@ -1003,6 +1033,9 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 
 	EquipPlayerWeapon(client, entity);
 
+	if (g_Convars[debug_prints].BoolValue)
+		CPrintToChat(client, "[\x03tf2itemschema\x01] Gave item: \x05%s\x01", itemName);
+
 	for (int i = 0; i < loadout.Length; i++)
 	{
 		int oldWeapon = loadout.Get(i);
@@ -1031,6 +1064,9 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 			}
 
 			RemoveEntity(oldWeapon);
+			
+			if (g_Convars[debug_prints].BoolValue)
+				CPrintToChat(client, "[\x03tf2itemschema\x01] Removed old weapon: \x05%s\x01", itemName);
 		}
 	}
 
