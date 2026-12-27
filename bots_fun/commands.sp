@@ -12,8 +12,8 @@ public Action Command_NavGenerate(int args)
     }
 
     char mapName[PLATFORM_MAX_PATH], mapDisplayName[PLATFORM_MAX_PATH];
-    GetCurrentMap(mapName, sizeof(mapName));
-    GetMapDisplayName(mapName, mapDisplayName, sizeof(mapDisplayName));
+    GetCurrentMap(mapName, mapName.size);
+    GetMapDisplayName(mapName, mapDisplayName, mapDisplayName.size);
 
     SetNextMap(mapDisplayName);
 
@@ -46,7 +46,7 @@ public Action Command_NavGenerate(int args)
 	else if (g_Libraries[trainingmsg])
 	{
 		char title[256];
-		GetConVarString(g_ConVars[hostname], title, sizeof(title));
+		GetConVarString(g_ConVars[hostname], title, title.size);
 		SendTrainingMessageToAll(title, "Generating Navigation Mesh...", TMSG_NOFLAGS);
 	}
 
@@ -56,7 +56,7 @@ public Action Command_NavGenerate(int args)
 public Action Command_PuppetAdd(int client, int args)
 {
     char name[MAX_NAME_LENGTH] = "Bot";
-    GetCmdArg(1, name, sizeof(name));
+    GetCmdArg(1, name, name.size);
     CreateFakeClient(name);
     return Plugin_Handled;
 }
@@ -65,18 +65,18 @@ public Action Command_PuppetAdd(int client, int args)
 public Action Command_JoinTeam(int client, const char[] command, int args)
 {
     char mode[32];
-    g_ConVars[plugin_bot_quota_mode].GetString(mode, sizeof(mode));
+    g_ConVars[plugin_bot_quota_mode].GetString(mode, mode.size);
     if (strcmp(mode, "balance") != 0)
         return Plugin_Continue;
 
     char teamArg[32];
-    GetCmdArg(1, teamArg, sizeof(teamArg));
+    GetCmdArg(1, teamArg, teamArg.size);
 
     int team = 0;
     char teamName[32];
     for (int i = 2; i < g_TeamCount; i++)
     {
-        GetTeamName(i, teamName, sizeof(teamName));
+        GetTeamName(i, teamName, teamName.size);
         teamName[0] = CharToLower(teamName[0]);
         if (strcmp(teamArg, teamName) == 0)
         {
@@ -88,15 +88,17 @@ public Action Command_JoinTeam(int client, const char[] command, int args)
     if (team < 2)
         return Plugin_Continue;
 
-    int humansPerTeam[MAXPLAYERS + 1];
-    int botsPerTeam[MAXPLAYERS + 1];
+    int[] humansPerTeam = new int[MaxClients + 1];
+    int[] botsPerTeam = new int[MaxClients + 1];
     for (int i = 1; i <= MaxClients; i++)
     {
         if (!IsClientInGame(i) || IsClientSourceTV(i) || IsClientReplay(i))
             continue;
+
         int clientTeam = GetClientTeam(i);
         if (clientTeam <= 1)
             continue;
+
         if (IsFakeClient(i))
             botsPerTeam[clientTeam]++;
         else
@@ -109,8 +111,10 @@ public Action Command_JoinTeam(int client, const char[] command, int args)
     {
         if (!IsTeamActive(i))
             continue;
+
         if (humansPerTeam[i] < minHumans)
             minHumans = humansPerTeam[i];
+
         if (humansPerTeam[i] > maxHumans)
             maxHumans = humansPerTeam[i];
     }

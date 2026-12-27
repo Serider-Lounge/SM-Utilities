@@ -37,7 +37,7 @@ public bool JSON_GetBotName(const char[] path, char[] buffer, int maxlen)
                 Regex regex = new Regex("[^/\\\\]+(?=\\.[^./\\\\]+$)");
                 if (regex.Match(path))
                 {
-                    regex.GetSubString(0, model, sizeof(model));
+                    regex.GetSubString(0, model, model.size);
 
                     JSONObject models = view_as<JSONObject>(bot_names.Get("models"));
                     if (models.HasKey(model))
@@ -75,9 +75,9 @@ stock int JSON_GetMapBotTypes(char[][] types, int maxCount)
 
     JSONObject maps = view_as<JSONObject>(g_BotConfig.Get("maps"));
 
-    char mapName[96], mapDisplayName[64];
-    GetCurrentMap(mapName, sizeof(mapName));
-    GetMapDisplayName(mapName, mapDisplayName, sizeof(mapDisplayName));
+    char mapName[96], mapDisplayName[32];
+    GetCurrentMap(mapName, mapName.size);
+    GetMapDisplayName(mapName, mapDisplayName, mapDisplayName.size);
 
     int count = -1;
 
@@ -85,7 +85,7 @@ stock int JSON_GetMapBotTypes(char[][] types, int maxCount)
     if (keys)
     {
         char pattern[64];
-        while (keys.ReadKey(pattern, sizeof(pattern)))
+        while (keys.ReadKey(pattern, pattern.size))
         {
             Regex regex = new Regex(pattern);
 
@@ -102,8 +102,8 @@ stock int JSON_GetMapBotTypes(char[][] types, int maxCount)
             char type[64];
             for (int i = 0; i < count; i++)
             {
-                arr.GetString(i, type, sizeof(type));
-                strcopy(types[i], sizeof(type), type);
+                arr.GetString(i, type, type.size);
+                strcopy(types[i], type.size, type);
             }
             delete arr;
             break;

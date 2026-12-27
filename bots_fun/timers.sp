@@ -1,16 +1,13 @@
 public Action Timer_MaintainBotQuota(Handle timer)
-{
+{    
     if (g_IsNavGenerating || (g_IsMVM && !g_ConVars[plugin_bot_quota_mvm].BoolValue))
-    {
-        g_hQuotaTimer = null;
-        return Plugin_Stop;
-    }
+        return Plugin_Continue;
 
     int invadersTeam = g_IsReverseMVM ? 2 : 3;
 
     // Quota Manager
     char mode[32];
-    g_ConVars[plugin_bot_quota_mode].GetString(mode, sizeof(mode));
+    g_ConVars[plugin_bot_quota_mode].GetString(mode, mode.size);
 
     bool[] managed = new bool[MaxClients + 1];
     int[] managedBots = new int[MaxClients + 1];
@@ -56,22 +53,12 @@ public Action Timer_MaintainBotQuota(Handle timer)
     if (strcmp(mode, "fill") == 0 || (g_IsMVM && mode[0] != '\0'))
     {
         if (bots == desiredBotCount)
-        {
-            g_hQuotaTimer = null;
-            return Plugin_Stop;
-        }
+            return Plugin_Continue;
 
         if (bots < desiredBotCount)
         {
-            if (spawnType == -1)
-            {
-                g_hQuotaTimer = null;
-                return Plugin_Stop;
-            }
-
-            // Keep the timer running so bots are added one at a time until the quota is met.
-            AddBot(spawnType);
-            return Plugin_Continue;
+            if (spawnType != -1 && AddBot(spawnType) != -1) 
+                return Plugin_Continue;
         }
         else
         {
@@ -89,6 +76,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
                     int i = managedBots[b];
                     if (i == 0 || !IsPlayerAlive(i) || GetClientTeam(i) != GetClientTeam(j))
                         continue;
+                    
                     KickClient(i);
                     managedBots[b] = 0;
                     kicked++;
@@ -101,6 +89,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
                 int i = managedBots[b];
                 if (i == 0 || IsPlayerAlive(i))
                     continue;
+                
                 KickClient(i);
                 managedBots[b] = 0;
                 kicked++;
@@ -117,6 +106,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
                     int i = managedBots[b];
                     if (i == 0 || IsPlayerAlive(i) || GetClientTeam(i) != GetClientTeam(j))
                         continue;
+                    
                     KickClient(i);
                     managedBots[b] = 0;
                     kicked++;
@@ -129,6 +119,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
                 int i = managedBots[b];
                 if (i == 0)
                     continue;
+                
                 KickClient(i);
                 managedBots[b] = 0;
                 kicked++;
@@ -139,23 +130,23 @@ public Action Timer_MaintainBotQuota(Handle timer)
     else if (!g_IsMVM && (strcmp(mode, "balance") == 0 || strcmp(mode, "layer") == 0))
     {
         if (g_ConVars[mp_teams_unbalance_limit].IntValue <= 0)
-        {
-            g_hQuotaTimer = null;
-            return Plugin_Stop;
-        }
+            return Plugin_Continue;
 
-        int activeTeams[MAXPLAYERS + 1];
+        int[] activeTeams = new int[g_TeamCount + 1];
         int activeTeamCount = 0;
         for (int i = 2; i < g_TeamCount; i++)
+        {
             if (IsTeamActive(i))
                 activeTeams[activeTeamCount++] = i;
+        }
 
-        int humansPerTeam[MAXPLAYERS + 1];
-        int botsPerTeam[MAXPLAYERS + 1];
+        int[] humansPerTeam = new int[MaxClients + 1];
+        int[] botsPerTeam = new int[MaxClients + 1];
         for (int i = 1; i <= MaxClients; i++)
         {
             if (!managed[i])
                 continue;
+            
             if (IsFakeClient(i))
                 botsPerTeam[GetClientTeam(i)]++;
             else
@@ -189,6 +180,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
                 int j = managedBots[b];
                 if (j == 0 || GetClientTeam(j) != t || IsPlayerAlive(j))
                     continue;
+                
                 KickClient(j);
                 managedBots[b] = 0;
                 kicked++;
@@ -200,6 +192,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
                 int j = managedBots[b];
                 if (j == 0 || GetClientTeam(j) != t)
                     continue;
+                
                 KickClient(j);
                 managedBots[b] = 0;
                 kicked++;
@@ -213,30 +206,25 @@ public Action Timer_MaintainBotQuota(Handle timer)
             int currentTotal = humansPerTeam[t] + botsPerTeam[t];
             if (currentTotal < desired)
             {
-                if (spawnType != -1 && !AddBot(spawnType))
-                {
-                    g_hQuotaTimer = CreateTimer(g_ConVars[plugin_bot_quota_interval].FloatValue, Timer_MaintainBotQuota, _, TIMER_REPEAT | TIMER_FLAG_NO_MAPCHANGE);
-                    return Plugin_Stop;
-                }
-                
+                if (spawnType != -1 && AddBot(spawnType) != -1) 
+                    return Plugin_Continue;
+
                 break;
             }
         }
     }
-    g_hQuotaTimer = null;
-    return Plugin_Stop;
 }
 
 public void Timer_SetBotName(Handle timer, int userid)
 {
     int client = GetClientOfUserId(userid);
-    if (client == 0 || !IsClientConnected(client) || IsClientSourceTV(client) || IsClientReplay(client))
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client) || IsClientSourceTV(client) || IsClientReplay(client))
         return;
 
     char path[PLATFORM_MAX_PATH], name[PLATFORM_MAX_PATH];
 
-    GetClientModel(client, path, sizeof(path));
+    GetEntPropString(client, Prop_Data, "m_ModelName", path, path.size);
 
-    if (JSON_GetBotName(path, name, sizeof(name)))
+    if (JSON_GetBotName(path, name, name.size))
         SetClientName(client, name);
 }

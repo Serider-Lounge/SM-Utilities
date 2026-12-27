@@ -13,7 +13,7 @@
 
 #undef REQUIRE_EXTENSIONS
 #include <smutils/tf2>
-#include <ripext/json>
+#include <ripext>
 #include <navbot>
 #include <rcbot2>
 
@@ -116,7 +116,7 @@ public Plugin myinfo =
     name = "SM Utilities | Bots Fun",
     author = "Heapons",
     description = "An all-in-one bot manager",
-    version = "26w42a",
+    version = "26w53a",
     url = "https://github.com/Heapons/SM-Utilities"
 };
 
@@ -124,10 +124,10 @@ public Plugin myinfo =
 public void OnPluginStart()
 {
     /* Variables */
-    GetGameFolderName(g_GameDir, sizeof(g_GameDir));
+    GetGameFolderName(g_GameDir, g_GameDir.size);
 
     char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), "configs/sm_utilities/bots_fun.json");
+    BuildPath(Path_SM, path, path.size, "configs/sm_utilities/bots_fun.json");
     if (FileExists(path))
         g_BotConfig = JSONObject.FromFile(path);
     
@@ -161,7 +161,7 @@ public void OnPluginStart()
         {
             char fileName[64];
             FileType type;
-            while (dir.GetNext(fileName, sizeof(fileName), type))
+            while (dir.GetNext(fileName, fileName.size, type))
             {
                 if (type == FileType_Directory)
                     continue;
@@ -182,11 +182,11 @@ public void OnPluginStart()
         "1",
         "Whether bots are affected by auto-balance.",
         _, true, 0.0, true, 1.0);
-    
+
     g_ConVars[plugin_bot_quota_interval] = CreateConVar(
         "sm_bot_quota_interval",
-        "1.0",
-        "The interval at which to maintain the bot quota.",
+        "2.0",
+        "The interval at which bots spawn.",
         _, true, 0.0);
 
     g_ConVars[plugin_bot_names] = CreateConVar(
@@ -274,22 +274,20 @@ public void OnPluginStart()
 
     /* Commands */
     AddCommandListener(Command_JoinTeam, "jointeam");
+    AddCommandListener(Command_JoinTeam, "autoteam");
 
     RegAdminCmd("sm_puppet_add", Command_PuppetAdd, ADMFLAG_CHEATS, "Add a puppet bot.");
 
 	RegServerCmd("nav_generate", Command_NavGenerate);
     RegServerCmd("nav_generate_incremental", Command_NavGenerate);
-    RegServerCmd("sm_nav_generate", Command_NavGenerate);
-    RegServerCmd("sm_nav_generate_incremental", Command_NavGenerate);
 
     int flags;
-    static const char cheatCommands[][] = {
+    static const char cheatCommands[][] =
+    {
         "nav_generate",
-        "nav_generate_incremental",
-        "nav_mark_walkable",
-        "bot_kick"
+        "nav_generate_incremental"
     };
-    for (int i = 0; i < sizeof(cheatCommands); i++)
+    for (int i = 0; i < cheatCommands.size; i++)
     {
         flags = GetCommandFlags(cheatCommands[i]);
         if (flags & FCVAR_CHEAT)
@@ -308,8 +306,10 @@ public void OnPluginStart()
     HookEvent("player_spawn", Event_PlayerSpawn);
     HookEvent("player_death", Event_PlayerDeath);
     HookEvent("player_team", Event_PlayerTeam, EventHookMode_Pre);
-    HookEvent("player_connect", Event_PlayerConnect, EventHookMode_Pre);
+    HookEvent("player_connect_client", Event_PlayerConnect, EventHookMode_Pre);
     HookEvent("player_disconnect", Event_PlayerDisconnect, EventHookMode_Pre);
+    HookEvent("player_changename", Event_PlayerChangeName, EventHookMode_Pre);
+    HookEvent("player_info", Event_PlayerChangeName, EventHookMode_Pre);
 }
 
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max)
@@ -326,7 +326,7 @@ public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max
         "JSONObject.GetString"
     };
 
-    for (int i = 0; i < sizeof(natives); i++)
+    for (int i = 0; i < natives.size; i++)
     {
         MarkNativeAsOptional(natives[i]);
     }
@@ -412,19 +412,7 @@ public void OnMapStart()
 {
     /* Variables */
     if (g_TeamCount == 0)
-    {
         g_TeamCount = GetTeamCount();
-    }
-    g_IsNavGenerating = false;
-
-    /* Functions */
-    NavGenerate();
-    MaintainBotQuota();
-}
-
-public void OnMapEnd()
-{
-    g_hQuotaTimer = null;
 }
 
 public void OnConfigsExecuted()
@@ -434,7 +422,7 @@ public void OnConfigsExecuted()
     if (g_IsMVM)
     {
         char popfile[PLATFORM_MAX_PATH];
-        if (TF2_GetPopFileName(popfile, sizeof(popfile)) != 0)
+        if (TF2_GetPopFileName(popfile, popfile.size) != 0)
         {
             KeyValues kv = new KeyValues("WaveSchedule");
             if (kv.ImportFromFile(popfile) && kv.JumpToKey("WaveSchedule"))
@@ -446,12 +434,12 @@ public void OnConfigsExecuted()
     }
 
     /* RCBot2 */
-    char mapName[96], mapDisplayName[64], mapPath[PLATFORM_MAX_PATH];
+    char mapName[96], mapDisplayName[32], mapPath[PLATFORM_MAX_PATH];
     
-    GetCurrentMap(mapName, sizeof(mapName));
-    GetMapDisplayName(mapName, mapDisplayName, sizeof(mapDisplayName));
+    GetCurrentMap(mapName, mapName.size);
+    GetMapDisplayName(mapName, mapDisplayName, mapDisplayName.size);
     
-    FormatEx(mapPath, sizeof(mapPath), "addons/rcbot2/waypoints/%s/%s.rcw", g_GameDir, mapDisplayName);
+    FormatEx(mapPath, mapPath.size, "addons/rcbot2/waypoints/%s/%s.rcw", g_GameDir, mapDisplayName);
 
     // https://github.com/APGRoboCop/rcbot2/issues/49
     if (g_Libraries[rcbot2] && IsBotTypeEnabled(BOT_TYPE_RCBOT2) &&
@@ -462,6 +450,12 @@ public void OnConfigsExecuted()
 
     /* Functions */
     UpdateBotTypes();
+    MaintainBotQuota();
+}
+
+public void OnMapEnd()
+{
+    g_IsNavGenerating = false;
 }
 
 public void OnServerEnterHibernation()
@@ -482,8 +476,8 @@ public void OnServerExitHibernation()
 #include "bots_fun/commands.sp"
 #include "bots_fun/convars.sp"
 #include "bots_fun/events.sp"
+#include "bots_fun/functions.sp"
 #include "bots_fun/json.sp"
 #include "bots_fun/sdkhooks.sp"
-#include "bots_fun/stocks.sp"
 #include "bots_fun/targets.sp"
 #include "bots_fun/timers.sp"

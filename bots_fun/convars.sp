@@ -2,6 +2,9 @@ public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] n
 {
     for (int i = 0; i < MAX_CONVARS; i++)
     {
+        if (g_ConVars[i] == null)
+            continue;
+
         if (g_ConVars[i] == convar)
         {
             switch (i)
@@ -12,7 +15,8 @@ public void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] n
                 }
                 case mp_friendlyfire:
                 {
-                    g_ConVars[sm_navbot_tf_teammates_are_enemies].SetBool(convar.BoolValue);
+                    if (g_Libraries[navbot])
+                        g_ConVars[sm_navbot_tf_teammates_are_enemies].SetBool(convar.BoolValue);
                 }
                 case plugin_bot_type:
                 {

@@ -36,9 +36,8 @@ public void Event_PlayerDeath(Event event, const char[] name, bool dontBroadcast
 public Action Event_PlayerConnect(Event event, const char[] name, bool dontBroadcast)
 {
     if (event.GetBool("bot"))
-    {
         return Plugin_Handled;
-    }
+
     return Plugin_Continue;
 }
 
@@ -46,21 +45,47 @@ public Action Event_PlayerConnect(Event event, const char[] name, bool dontBroad
 public Action Event_PlayerDisconnect(Event event, const char[] name, bool dontBroadcast)
 {
     if (event.GetBool("bot"))
-    {
         return Plugin_Handled;
-    }
-    NavGenerate();
-    MaintainBotQuota();
+
+    return Plugin_Continue;
+}
+
+// player_changename
+public Action Event_PlayerChangeName(Event event, const char[] name, bool dontBroadcast)
+{
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client))
+        return Plugin_Continue;
+
+    if (IsFakeClient(client))
+        return Plugin_Handled;
+
+    return Plugin_Continue;
+}
+
+// player_info
+public Action Event_PlayerInfo(Event event, const char[] name, bool dontBroadcast)
+{
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client))
+        return Plugin_Continue;
+
+    if (IsFakeClient(client))
+        return Plugin_Handled;
+
     return Plugin_Continue;
 }
 
 // player_team
 public Action Event_PlayerTeam(Event event, const char[] name, bool dontBroadcast)
 {
-    if (event.GetBool("bot"))
-    {
+    int client = GetClientOfUserId(event.GetInt("userid"));
+    if (client <= 0 || client > MaxClients || !IsClientInGame(client))
+        return Plugin_Continue;
+
+    if (IsFakeClient(client))
         return Plugin_Handled;
-    }
+
     MaintainBotQuota();
     return Plugin_Continue;
 }
@@ -69,8 +94,6 @@ public Action Event_PlayerTeam(Event event, const char[] name, bool dontBroadcas
 public void Event_PlayerUpdate(Event event, const char[] name, bool dontBroadcast)
 {
     int client = GetClientOfUserId(event.GetInt("userid"));
-    if (client <= 0 || client > MaxClients)
-        return;
 
     if (IsFakeClient(client) && g_ConVars[plugin_bot_names].BoolValue)
         CreateTimer(0.2, Timer_SetBotName, event.GetInt("userid"), TIMER_FLAG_NO_MAPCHANGE);
@@ -80,17 +103,6 @@ public void Event_PlayerUpdate(Event event, const char[] name, bool dontBroadcas
 public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast)
 {
     int client = GetClientOfUserId(event.GetInt("userid"));
-    if (client <= 0 || client > MaxClients)
-        return;
-
-    if (IsFakeClient(client))
-    {
-        // Set bot name
-        if (g_ConVars[plugin_bot_names].BoolValue)
-            CreateTimer(0.2, Timer_SetBotName, event.GetInt("userid"), TIMER_FLAG_NO_MAPCHANGE);
-
-        return;
-    }
 
     // Bot Quota
     MaintainBotQuota();
@@ -99,9 +111,9 @@ public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast
 // teamplay_round_start
 public void Event_TeamplayRoundStart(Event event, const char[] name, bool dontBroadcast)
 {
-    char mapName[96], mapDisplayName[64];
-    GetCurrentMap(mapName, sizeof(mapName));
-    GetMapDisplayName(mapName, mapDisplayName, sizeof(mapDisplayName));
+    char mapName[96], mapDisplayName[32];
+    GetCurrentMap(mapName, mapName.size);
+    GetMapDisplayName(mapName, mapDisplayName, mapDisplayName.size);
 
     // TFBots
     if (NavMesh_Exists() && IsBotTypeEnabled(BOT_TYPE_VALVE))
