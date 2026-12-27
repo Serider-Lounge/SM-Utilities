@@ -1,1 +1,1 @@
-const TFClassType TFClass_Citizen = view_as<TFClassType>(10);
+const TFClassType TFClass_John = view_as<TFClassType>(10);

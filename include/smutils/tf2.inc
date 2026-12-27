@@ -22,18 +22,6 @@
 #define HIDEHUD_TARGET_ID            (1<<16)
 #define HIDEHUD_MATCH_STATUS         (1<<17)
 
-// https://developer.valvesoftware.com/wiki/Team_Fortress_2/Scripting/Script_Functions/Constants#LIFE
-enum
-{
-    LIFE_ALIVE,
-    LIFE_DYING,
-    LIFE_DEAD,
-    LIFE_RESPAWNABLE,
-    LIFE_DISCARDBODY,
-
-    LIFE_COUNT
-};
-
 // https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/shared/tf/tf_shareddefs.h#L277-L293
 enum
 {
@@ -77,23 +65,25 @@ enum
 const TFClassType TFClass_Civilian = view_as<TFClassType>(10);
 
 /**
- * Attaches a tf_glow entity to a parent entity with an arbitrary color.
+ * Attaches a 'tf_glow' entity to a parent entity with an arbitrary color.
  *
  * @param entity    Parent entity index.
  * @param color     Glow color as an array of 4 integers (RGBA).
+ * @param mode      Glow mode (0 = Always, 1 = When occluded, 2 = When visible).
+ * @param style     Glow style (0 = Outline, 1 = Halo).
  * @return          tf_glow entity index.
  */
-stock int TF2_Glow(int entity, int color[4] = {255, 255, 255, 255})
+stock int TF2_Glow(int entity, int color[4] = {255, 255, 255, 255}, int mode = 0, int style = 0)
 {
-    let ent = new Entity(entity);
+    let parent = new Entity(entity);
 
     char targetname_old[64];
-    ent.GetPropString(Prop_Data, "m_iName", targetname_old, targetname_old.size);
+    parent.GetPropString(Prop_Data, "m_iName", targetname_old, targetname_old.size);
 
     char classname[64];
-    strcopy(classname, classname.size, ent.GetClassname());
-
-    char targetname[126];
+    GetEntityClassname(parent.index, classname, sizeof(classname));
+    
+    char targetname[128];
     Format(targetname, targetname.size, "%s%i", classname, entity);
     DispatchKeyValue(entity, "targetname", targetname);
 
@@ -106,10 +96,11 @@ stock int TF2_Glow(int entity, int color[4] = {255, 255, 255, 255})
 
     SetVariantColor(color);
     tf_glow.AcceptInput("SetGlowColor");
-
+    tf_glow.AcceptInputInt("Mode", mode);
+    tf_glow.AcceptInputInt("SetGlowStyle", style);
     tf_glow.AcceptInput("Enable");
 
-    ent.SetPropString(Prop_Data, "m_iName", targetname_old);
+    parent.SetPropString(Prop_Data, "m_iName", targetname_old);
 
     return tf_glow.index;
 }
@@ -120,7 +111,7 @@ stock int TF2_Glow(int entity, int color[4] = {255, 255, 255, 255})
  * @param buffer    The buffer to store the popfile name.
  * @param maxlen    The maximum length of the buffer.
  * @param cleanup   If true, trims "scripts/population/" and ".pop".
- * @return          The length of the popfile name, 0 if not found.
+ * @return          The length of the popfile name, '0' if not found.
  */
 stock int TF2_GetPopFileName(char[] buffer, int maxlen, bool cleanup = false)
 {
@@ -159,63 +150,16 @@ stock void TF2_EndRound(TFTeam team = TFTeam_Unassigned, bool force_map_reset = 
 }
 
 /**
- * Adds an attribute to an entity via VScript.
- *
- * @param entity    Entity index (player or non-player).
- * @param name      Attribute name.
- * @param value     Attribute value.
- * @param duration  Duration in seconds (-1 for permanent).
- * @return          True if the input was accepted.
+ * Gets the Halloween team index.
+ * @note This function should not be called before OnMapStart.
+ * 
+ * @return  The Halloween team index.
  */
-stock bool TF2_AddAttribute(int entity, const char[] name, float value = 1.0, float duration = -1.0)
-{
-    char script[512];
-    Format(script, script.size, "self.Add%sAttribute(\"%s\", %f, %f)", 0 < entity && entity <= MaxClients ? "Custom" : "", name, value, duration);
-
-    let ent = new Entity(entity);
-    return ent.AcceptInputString("RunScriptCode", script);
-}
-
-/**
- * Removes an attribute from an entity via VScript.
- *
- * @param entity    Entity index.
- * @param name      Attribute name.
- * @return          True if the input was accepted.
- */
-stock bool TF2_RemoveAttribute(int entity, const char[] name)
-{
-    char script[512];
-    Format(script, script.size, "self.Remove%sAttribute(\"%s\")", 0 < entity && entity <= MaxClients ? "Custom" : "", name);
-
-    let ent = new Entity(entity);
-    return ent.AcceptInputString("RunScriptCode", script);
-}
-
-/**
- * Gets an attribute value from an entity via VScript.
- *
- * @param entity        Entity index.
- * @param name          Attribute name.
- * @param defaultValue  Default value if the attribute is not set.
- * @return              Attribute value.
- */
-stock float TF2_GetAttribute(int entity, const char[] name, float defaultValue)
-{
-    char script[512];
-    Format(script, script.size, "NetProps.SetPropFloat(self, \"m_flPoseParameter\", self.Get%sAttribute(\"%s\", %f))", 0 < entity && entity <= MaxClients ? "Custom" : "", name, defaultValue);
-
-    let ent = new Entity(entity);
-    ent.AcceptInputString("RunScriptCode", script);
-    return ent.GetPropFloat(Prop_Data, "m_flPoseParameter");
-}
-
 stock TFTeam TF2_GetHalloweenTeam()
 {
     static let teamCount = 0;
     if (teamCount == 0)
-    {
         teamCount = GetTeamCount() + 1;
-    }
+
     return view_as<TFTeam>(teamCount);
 }

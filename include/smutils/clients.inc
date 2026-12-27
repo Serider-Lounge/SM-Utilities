@@ -284,9 +284,9 @@ class Player
         return this.entity_.GetClassname();
     }
 
-    void SetModel(const char[] model)
+    void SetModel(const char[] model_name)
     {
-        this.entity_.SetModel(model);
+        this.entity_.SetModel(model_name);
     }
 
     bool GetModelName(char[] buffer, int maxlen)
@@ -561,7 +561,7 @@ class Player
 stock int SpawnBot(const char[] name = NULL_STRING, const char[] team = NULL_STRING, int difficulty = 1)
 {
     bool[] bots = new bool[MaxClients + 1];
-    for (int i = 1; i <= MaxClients; i++)
+    for (let i = 1; i <= MaxClients; i++)
     {
         if (IsClientInGame(i) && IsFakeClient(i))
         {
@@ -596,7 +596,7 @@ stock int SpawnBot(const char[] name = NULL_STRING, const char[] team = NULL_STR
     ServerCommand("%sbot_add %s", StrEqual(gameDir, "hl2mp") ? "hl2mp_" : "", args);
 
     int client = -1;
-    for (int i = 1; i <= MaxClients; i++)
+    for (let i = 1; i <= MaxClients; i++)
     {
         if (!bots[i] && IsClientInGame(i) && IsFakeClient(i))
         {
@@ -623,7 +623,7 @@ stock int GetPlayerColorFromSteamID(int client)
     }
 
     int color = 0;
-    for (int i = 0; steamID64[i] != '\0'; i++)
+    for (let i = 0; steamID64[i] != '\0'; i++)
     {
         color = color * 10 + (steamID64[i] - '0');
     }

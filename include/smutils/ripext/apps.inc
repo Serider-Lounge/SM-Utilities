@@ -154,7 +154,7 @@ stock void HTTPResponse_GetAppDetails(HTTPResponse response, DataPack pack)
         JSONObject root = view_as<JSONObject>(response.Data);
         JSONObject responseObj = view_as<JSONObject>(root.Get("response"));
         JSONArray apps = view_as<JSONArray>(responseObj.Get("apps"));
-        for (int i = 0; i < apps.Length; i++)
+        for (let i = 0; i < apps.Length; i++)
         {
             JSONObject app = view_as<JSONObject>(apps.Get(i));
             if (app.GetInt("appid") == appid)

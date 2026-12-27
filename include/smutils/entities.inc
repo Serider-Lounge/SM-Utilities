@@ -1,27 +1,31 @@
 #include <sdktools>
 
+/**
+ * https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/public/const.h
+ */
 enum
 {
-    COLLISION_GROUP_NONE,
-    COLLISION_GROUP_DEBRIS,
-    COLLISION_GROUP_DEBRIS_TRIGGER,
-    COLLISION_GROUP_INTERACTIVE_DEBRIS,
-    COLLISION_GROUP_INTERACTIVE,
-    COLLISION_GROUP_PLAYER,
-    COLLISION_GROUP_BREAKABLE_GLASS,
-    COLLISION_GROUP_VEHICLE,
-    COLLISION_GROUP_PLAYER_MOVEMENT,
-    COLLISION_GROUP_NPC,
-    COLLISION_GROUP_IN_VEHICLE,
-    COLLISION_GROUP_WEAPON,
-    COLLISION_GROUP_VEHICLE_CLIP,
-    COLLISION_GROUP_PROJECTILE,
-    COLLISION_GROUP_DOOR_BLOCKER,
-    COLLISION_GROUP_PASSABLE_DOOR,
-    COLLISION_GROUP_DISSOLVING,
-    COLLISION_GROUP_PUSHAWAY,
-    COLLISION_GROUP_NPC_ACTOR,
-    COLLISION_GROUP_NPC_SCRIPTED,
+	COLLISION_GROUP_NONE,
+	COLLISION_GROUP_DEBRIS,			// Collides with nothing but world and static stuff
+	COLLISION_GROUP_DEBRIS_TRIGGER, // Same as debris, but hits triggers
+	COLLISION_GROUP_INTERACTIVE_DEBRIS,	// Collides with everything except other interactive debris or debris
+	COLLISION_GROUP_INTERACTIVE,	// Collides with everything except interactive debris or debris
+	COLLISION_GROUP_PLAYER,
+	COLLISION_GROUP_BREAKABLE_GLASS,
+	COLLISION_GROUP_VEHICLE,
+	COLLISION_GROUP_PLAYER_MOVEMENT,  // For HL2, same as COLLISION_GROUP_PLAYER; for TF2, this filters out other players and CBaseObjects
+	COLLISION_GROUP_NPC,			// Generic NPC group
+	COLLISION_GROUP_IN_VEHICLE,		// for any entity inside a vehicle
+	COLLISION_GROUP_WEAPON,			// for any weapons that need collision detection
+	COLLISION_GROUP_VEHICLE_CLIP,	// vehicle clip brush to restrict vehicle movement
+	COLLISION_GROUP_PROJECTILE,		// Projectiles!
+	COLLISION_GROUP_DOOR_BLOCKER,	// Blocks entities not permitted to get near moving doors
+	COLLISION_GROUP_PASSABLE_DOOR,	// Doors that the player shouldn't collide with
+	COLLISION_GROUP_DISSOLVING,		// Things that are dissolving are in this group
+	COLLISION_GROUP_PUSHAWAY,		// Nonsolid on client and server, pushaway in player code
+
+	COLLISION_GROUP_NPC_ACTOR,		// Used so NPCs in scripts ignore the player.
+	COLLISION_GROUP_NPC_SCRIPTED,	// USed for NPCs in scripts that should not collide with each other
 
     // Team Fortress 2
     TFCOLLISION_GROUP_GRENADES,
@@ -32,6 +36,63 @@ enum
     TFCOLLISION_GROUP_RESPAWNROOMS,
     TFCOLLISION_GROUP_PUMPKIN_BOMB,
     TFCOLLISION_GROUP_ROCKET_BUT_NOT_WITH_OTHER_ROCKETS
+}
+
+enum
+{
+	SOLID_NONE			= 0,	// no solid model
+	SOLID_BSP			= 1,	// a BSP tree
+	SOLID_BBOX			= 2,	// an AABB
+	SOLID_OBB			= 3,	// an OBB (not implemented yet)
+	SOLID_OBB_YAW		= 4,	// an OBB, constrained so that it can only yaw
+	SOLID_CUSTOM		= 5,	// Always call into the entity for tests
+	SOLID_VPHYSICS		= 6,	// solid vphysics object, get vcollide from the model and collide with that
+	SOLID_LAST
+}
+
+enum
+{
+	FSOLID_CUSTOMRAYTEST		= 0x0001,	// Ignore solid type + always call into the entity for ray tests
+	FSOLID_CUSTOMBOXTEST		= 0x0002,	// Ignore solid type + always call into the entity for swept box tests
+	FSOLID_NOT_SOLID			= 0x0004,	// Are we currently not solid?
+	FSOLID_TRIGGER				= 0x0008,	// This is something may be collideable but fires touch functions
+											// even when it's not collideable (when the FSOLID_NOT_SOLID flag is set)
+	FSOLID_NOT_STANDABLE		= 0x0010,	// You can't stand on this
+	FSOLID_VOLUME_CONTENTS		= 0x0020,	// Contains volumetric contents (like water)
+	FSOLID_FORCE_WORLD_ALIGNED	= 0x0040,	// Forces the collision rep to be world-aligned even if it's SOLID_BSP or SOLID_VPHYSICS
+	FSOLID_USE_TRIGGER_BOUNDS	= 0x0080,	// Uses a special trigger bounds separate from the normal OBB
+	FSOLID_ROOT_PARENT_ALIGNED	= 0x0100,	// Collisions are defined in root parent's local coordinate space
+	FSOLID_TRIGGER_TOUCH_DEBRIS	= 0x0200,	// This trigger will touch debris objects
+
+	FSOLID_MAX_BITS	= 10
+}
+
+enum
+{
+	EF_BONEMERGE			= 0x001,	// Performs bone merge on client side
+	EF_BRIGHTLIGHT 			= 0x002,	// DLIGHT centered at entity origin
+	EF_DIMLIGHT 			= 0x004,	// player flashlight
+	EF_NOINTERP				= 0x008,	// don't interpolate the next frame
+	EF_NOSHADOW				= 0x010,	// Don't cast no shadow
+	EF_NODRAW				= 0x020,	// don't draw entity
+	EF_NORECEIVESHADOW		= 0x040,	// Don't receive no shadow
+	EF_BONEMERGE_FASTCULL	= 0x080,	// For use with EF_BONEMERGE. If this is set, then it places this ent's origin at its
+										// parent and uses the parent's bbox + the max extents of the aiment.
+										// Otherwise, it sets up the parent's bones every frame to figure out where to place
+										// the aiment, which is inefficient because it'll setup the parent's bones even if
+										// the parent is not in the PVS.
+	EF_ITEM_BLINK			= 0x100,	// blink an item so that the user notices it.
+	EF_PARENT_ANIMATES		= 0x200,	// always assume that the parent entity is animating
+	EF_MAX_BITS = 10
+}
+
+enum
+{
+    LIFE_ALIVE, // alive
+    LIFE_DYING, // playing death animation or still falling off of a ledge waiting to hit ground
+    LIFE_DEAD,  // dead. lying still.
+    LIFE_RESPAWNABLE,
+    LIFE_DISCARDBODY
 }
 
 class Entity
@@ -82,7 +143,7 @@ class Entity
             {
                 changed = false;
 
-                for (int i = 0; i < sendProps.size; i++)
+                for (let i = 0; i < sendProps.size; i++)
                 {
                     if (HasEntProp(owner, Prop_Send, sendProps[i]))
                     {
@@ -99,7 +160,7 @@ class Entity
                 if (changed)
                     continue;
 
-                for (int i = 0; i < dataProps.size; i++)
+                for (let i = 0; i < dataProps.size; i++)
                 {
                     if (HasEntProp(owner, Prop_Data, dataProps[i]))
                     {
@@ -252,7 +313,7 @@ class Entity
         }
         set(int value)
         {
-            SetEntProp(this.index_, Prop_Data, "m_CollisionGroup", value);
+            SetEntityCollisionGroup(this.index_, value);
         }
     }
 
@@ -277,9 +338,9 @@ class Entity
         return classname;
     }
 
-    void SetModel(const char[] model)
+    void SetModel(const char[] model_name)
     {
-        SetEntityModel(this.index_, model);
+        SetEntityModel(this.index_, model_name);
     }
 
     bool GetModelName(char[] buffer, int maxlen)
@@ -431,7 +492,7 @@ stock int GetActiveTeamCount()
     if (supported)
     {
         int count = 0;
-        for (int i = 2; i < teamCount; i++)
+        for (let i = 2; i < teamCount; i++)
         {
             if (IsTeamActive(i))
                 count++;
@@ -465,6 +526,7 @@ static bool TR_FilterSelf(int entity, int contentsMask, int other)
 {
 	return entity != other;
 }
+
 /**
  * Displays a text message above an entity using a point_worldtext.
  *
@@ -483,50 +545,85 @@ stock int DisplayText(int entity, int color[4] = {255, 255, 255, 255}, const cha
     if (!ent.IsValid())
         return -1;
 
-    let point_worldtext = new Entity(CreateEntityByName("point_worldtext"));
-    if (point_worldtext.index == -1)
+    ent = new Entity(CreateEntityByName("point_worldtext"));
+    if (ent.index == -1)
         return -1;
 
     char colorString[32];
     Format(colorString, colorString.size, "%d %d %d %d", color[0], color[1], color[2], color[3]);
 
-    char text[64];
-    if (message[0] != '\0')
-        strcopy(text, text.size, message);
-    else
-        strcopy(text, text.size, "Leader");
-
-    DispatchKeyValue(point_worldtext.index, "message", text);
+    DispatchKeyValue(ent.index, "message", message);
 
     char fontString[16];
     IntToString(font, fontString, fontString.size);
-    DispatchKeyValue(point_worldtext.index, "font", fontString);
+    DispatchKeyValue(ent.index, "font", fontString);
 
     char textsize[16];
     IntToString(size, textsize, textsize.size);
-    DispatchKeyValue(point_worldtext.index, "textsize", textsize);
-    DispatchKeyValue(point_worldtext.index, "orientation", "1");
+    DispatchKeyValue(ent.index, "textsize", textsize);
+    DispatchKeyValue(ent.index, "orientation", "1");
 
     float origin[3];
     ent.GetOrigin(origin);
     origin[0] += offset[0];
     origin[1] += offset[1];
     origin[2] += offset[2];
-    point_worldtext.Teleport(origin);
+    ent.Teleport(origin);
 
-    point_worldtext.Spawn();
-    point_worldtext.Activate();
+    ent.Spawn();
+    ent.Activate();
 
-    point_worldtext.AcceptInputString("SetColor", colorString);
+    ent.AcceptInputString("SetColor", colorString);
 
     SetVariantString("!activator");
-    AcceptEntityInput(point_worldtext.index, "SetParent", entity);
+    AcceptEntityInput(ent.index, "SetParent", entity);
 
     if (entity > 0 && entity <= MaxClients)
     {
         SetVariantString(parent);
-        AcceptEntityInput(point_worldtext.index, "SetParentAttachmentMaintainOffset");
+        AcceptEntityInput(ent.index, "SetParentAttachmentMaintainOffset");
     }
 
-    return point_worldtext.index;
+    return ent.index;
+}
+
+/**
+ * Attaches a 'env_entity_glow' entity to a parent entity with an arbitrary color.
+ *
+ * @param entity    Parent entity index.
+ * @param color     Glow color as an array of 4 integers (RGBA).
+ * @param mode      Glow mode (0 = Always, 1 = When occluded, 2 = When visible).
+ * @param style     Glow style (0 = Outline, 1 = Halo).
+ * @return          env_entity_glow entity index.
+ */
+stock int Glow(int entity, int color[4] = {255, 255, 255, 255}, int mode = 0, int style = 0)
+{
+    let parent = new Entity(entity);
+
+    char targetname_old[64];
+    parent.GetPropString(Prop_Data, "m_iName", targetname_old, targetname_old.size);
+
+    char classname[128];
+    GetEntityClassname(parent.index, classname, sizeof(classname));
+    
+    char targetname[128];
+    Format(targetname, targetname.size, "%s%i", classname, entity);
+    DispatchKeyValue(entity, "targetname", targetname);
+
+    let env_entity_glow = new Entity(CreateEntityByName("env_entity_glow"));
+    DispatchKeyValue(env_entity_glow.index, "target", targetname);
+    env_entity_glow.Spawn();
+
+    SetVariantString("!activator");
+    AcceptEntityInput(env_entity_glow.index, "SetParent", entity, env_entity_glow.index);
+
+    SetVariantColor(color);
+    env_entity_glow.AcceptInput("SetGlowColor");
+    env_entity_glow.AcceptInputInt("Mode", mode);
+    env_entity_glow.AcceptInputInt("SetGlowStyle", style);
+    env_entity_glow.AcceptInput("Enable");
+
+    parent.SetPropString(Prop_Data, "m_iName", targetname_old);
+
+    return env_entity_glow.index;
 }

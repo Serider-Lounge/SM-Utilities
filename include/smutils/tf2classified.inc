@@ -67,14 +67,13 @@ stock int TF2C_GetAssignedVIP(TFTeam team)
 /**
  * Gets the assigned VIPs of the team.
  * 
- * @param team    Index of the team.
  * @return        Array of client indexes of the assigned VIPs.
  */
 stock ArrayList TF2C_GetAssignedVIPs()
 {
     ArrayList vips = new ArrayList(4);
 
-    for (int i = 2; i < 6; i++)
+    for (let i = 2; i < 6; i++)
     {
         let tf_team = new Entity(GetTeamEntity(i));
         int vip = tf_team.GetProp(Prop_Send, "m_iVIP");
@@ -85,21 +84,4 @@ stock ArrayList TF2C_GetAssignedVIPs()
     }
     
     return vips;
-}
-
-/**
- * Adds an attribute to the player with a string value.
- *
- * @param name      Attribute name.
- * @param value     Attribute value.
- * @return          True if input was accepted, false otherwise.
- */
-public bool TF2C_AddAttributeString(int entity, const char[] name, const char[] value)
-{
-    int len = strlen(name) + 64;
-    char[] buffer = new char[len];
-    Format(buffer, len, "self.Add%sAttributeString(\"%s\", \"%s\")", 0 < entity <= MaxClients ? "Custom" : "", name, value);
-
-    let ent = new Entity(entity);
-    return ent.AcceptInputString("RunScriptCode", buffer);
 }

@@ -17,7 +17,7 @@ enum
 };
 
 /**
- * Look for "item_name" based on the defindex (fetch from the late-generated 'items_game.json').
+ * Look for "item_name" based on the defindex.
  *
  * @param 	defindex 	The defindex to look for.
  * @param   buffer 		The buffer to store the item_name in.
@@ -27,7 +27,7 @@ enum
 native bool TFSchema_FindItemByDefIndex(int defindex, char[] buffer, int maxlen);
 
 /**
- * Look for the defindex based on the item's name (fetch from the late-generated 'items_game.json').
+ * Look for the defindex based on the item's name.
  *
  * @param 	item_name 	The name of the item to look for.
  * @return 				The defindex of the item, or -1 if not found.
@@ -35,7 +35,7 @@ native bool TFSchema_FindItemByDefIndex(int defindex, char[] buffer, int maxlen)
 native int TFSchema_FindItemByName(const char[] item_name);
 
 /**
- * Look for the attribute's defindex based on the attribute's name (fetch from the late-generated 'items_game.json').
+ * Look for the attribute's defindex based on the attribute's name.
  *
  * @param 	attribute_name 	The name of the attribute to look for.
  * @return 					The defindex of the attribute, or -1 if not found.
@@ -43,7 +43,7 @@ native int TFSchema_FindItemByName(const char[] item_name);
 native int TFSchema_FindAttributeByName(const char[] attribute_name);
 
 /**
- * Look for the attribute's name based on the attribute's defindex (fetch from the late-generated 'items_game.json').
+ * Look for the attribute's name based on the attribute's defindex.
  *
  * @param 	defindex 	The defindex of the attribute to look for.
  * @param   buffer 		The buffer to store the attribute's name in.
@@ -53,7 +53,7 @@ native int TFSchema_FindAttributeByName(const char[] attribute_name);
 native bool TFSchema_FindAttributeByDefIndex(int defindex, char[] buffer, int maxlen);
 
 /**
- * Get the classname of the item based on the defindex (fetch from the late-generated 'items_game.json').
+ * Get the classname of the item based on the defindex.
  * In priority order, look for: item_class, base_item_name (case must be lowered), item_name (case must be lowered).
  * If none of those exist under the defindex key, look for "prefab" and search for the aforementioned keys again one more time under the prefab's key.
  *
@@ -99,9 +99,7 @@ native bool TFSchema_RemoveAllItems(int client);
  *
  * @param 	client 		The client to get the weapons from.
  * @param   useNames 	Whether to store the item names (true) or their defindexes (false, by default).
- * @return 				An ArrayList containing the weapon names or defindexes. The caller is
- *                      responsible for closing the list.
- * @error 				Invalid client.
+ * @return 				An ArrayList containing the weapon names or defindexes.
  */
 native ArrayList TFSchema_GetPlayerWeapons(int client, bool useNames = false);
 

@@ -221,9 +221,9 @@ class TFPlayer
         return this.player_.GetClassname();
     }
 
-    void SetModel(const char[] model)
+    void SetModel(const char[] model_name)
     {
-        this.player_.SetModel(model);
+        this.player_.SetModel(model_name);
     }
 
     bool GetModelName(char[] buffer, int maxlen)
@@ -395,13 +395,13 @@ class TFPlayer
         SetEntProp(this.index, Prop_Send, "m_lifeState", LIFE_DEAD);
             
         // Workaround to brute-force the team change in MVM
-        bool isMVM = view_as<bool>(GameRules_GetProp("m_bPlayingMannVsMachine"));
+        bool wasMVM = view_as<bool>(GameRules_GetProp("m_bPlayingMannVsMachine"));
         GameRules_SetProp("m_bPlayingMannVsMachine", false);
 
         this.player_.team = view_as<int>(team);
             
         SetEntProp(this.index, Prop_Send, "m_lifeState", lifeState);
-        GameRules_SetProp("m_bPlayingMannVsMachine", isMVM ? 1 : 0);
+        GameRules_SetProp("m_bPlayingMannVsMachine", wasMVM ? 1 : 0);
     }
 
     bool IsArenaSpectator()
@@ -409,39 +409,10 @@ class TFPlayer
         return view_as<bool>(GetEntProp(this.index, Prop_Send, "m_bArenaSpectator"));
     }
 
-    bool SetCustomModel(const char[] model)
+    bool SetCustomModel(const char[] model_name)
     {
-        if (!PrecacheModel(model))
-            PrecacheModel(model);
-
-        SetVariantString(model);
+        SetVariantString(model_name);
         return this.AcceptInput("SetCustomModelWithClassAnimations");
-    }
-
-    bool RunScriptCode(const char[] script)
-    {
-        SetVariantString(script);
-        return this.AcceptInput("RunScriptCode");
-    }
-
-    bool ForceRespawn()
-    {
-        return this.RunScriptCode("self.ForceRespawn()");
-    }
-
-    bool AddAttribute(const char[] name, float value = 1.0, float duration = -1.0)
-    {
-        return TF2_AddAttribute(this.index, name, value, duration);
-    }
-
-    bool RemoveAttribute(const char[] name)
-    {
-        return TF2_RemoveAttribute(this.index, name);
-    }
-
-    float GetAttribute(const char[] name, float defaultValue)
-    {
-        return TF2_GetAttribute(this.index, name, defaultValue);
     }
 
     bool DropFlag(bool silent = false)
@@ -457,42 +428,9 @@ class TFPlayer
         return this.AcceptInput("SetForcedTauntCam");
     }
 
-    bool AddHudHideFlags(int flags)
-    {
-        char script[64];
-        Format(script, script.size, "self.AddHudHideFlags(%d)", flags);
-        return this.RunScriptCode(script);
-    }
-
-    bool CancelTaunt()
-    {
-        return this.RunScriptCode("self.CancelTaunt()");
-    }
-
-    bool AddCond(TFCond condition, float duration = TFCondDuration_Infinite)
-    {
-        char script[128];
-        Format(script, script.size, "self.AddCondEx(%d, %f, null)", condition, duration);
-        return this.RunScriptCode(script);
-    }
-
-    bool RemoveCond(TFCond condition)
-    {
-        char script[64];
-        Format(script, script.size, "self.RemoveCond(%d)", condition);
-        return this.RunScriptCode(script);
-    }
-
     bool IsInCondition(TFCond condition)
     {
         return TF2_IsPlayerInCondition(this.index, condition);
-    }
-
-    bool Regenerate(bool refillHealthAmmo)
-    {
-        char script[64];
-        Format(script, script.size, "self.Regenerate(%b)", refillHealthAmmo);
-        return this.RunScriptCode(script);
     }
 
     bool IsConnected()
@@ -678,7 +616,7 @@ class TFPlayer
 stock int TF2_SpawnBot(const char[] name = NULL_STRING, const char[] team = NULL_STRING, const char[] class = NULL_STRING, int difficulty = 1)
 {
     bool[] bots = new bool[MaxClients + 1];
-    for (int i = 1; i <= MaxClients; i++)
+    for (let i = 1; i <= MaxClients; i++)
     {
         if (IsClientInGame(i) && IsFakeClient(i))
         {
@@ -722,7 +660,7 @@ stock int TF2_SpawnBot(const char[] name = NULL_STRING, const char[] team = NULL
     ServerCommand("tf_bot_add %s", args);
 
     int tf_bot = -1;
-    for (int i = 1; i <= MaxClients; i++)
+    for (let i = 1; i <= MaxClients; i++)
     {
         if (!bots[i] && IsClientInGame(i) && IsFakeClient(i))
         {
