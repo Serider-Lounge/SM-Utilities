@@ -6,26 +6,21 @@ Useful commands and includes for server owners & plugin developers alike.
 # Dependencies
 ## JSON
 - [RIP Ext](https://github.com/srcdslab/sm-ext-ripext)
-  - If on Extension API v9: [moonspub/sm-ext-ripext](https://github.com/moonspub/sm-ext-ripext).
+  - If on Extension API v9: [Bradasparky/sm-ext-ripext](https://github.com/Bradasparky/sm-ext-ripext).
 ## Navigation Mesh
 - [SourcePawn NavMesh](https://github.com/Heapons/sourcepawn-navmesh)
-## TF2 Items
-- [TF2 Item Schema](https://github.com/Serider-Lounge/SM-Utilities/releases)
+## VScript
+- [VScript Extension](https://github.com/Mikusch/vscript-ext)
+  - If on [Mapbase](https://developer.valvesoftware.com/wiki/Mapbase#Mods_using_Mapbase): [Bradasparky/vscript-ext](https://github.com/Bradasparky/vscript-ext).
+## [TF2 Item Schema](https://github.com/Serider-Lounge/SM-Utilities/blob/main/include/tf2itemschema.inc)
+Bandaid solution which serves as an alternative to [TF2Items](https://github.com/nosoop/SMExt-TF2Items) extension. If you're a plugin developer, your plugin should fetch data from `addons/sourcemod/data/sm_utilities/items_game.json`.
 
 # <img src="https://deathreus.gallerycdn.vsassets.io/extensions/deathreus/sp-linter/0.0.2/1615327137416/Microsoft.VisualStudio.Services.Icons.Default" width="32" height="32" style="vertical-align: text-bottom;"> Includes
 
-| File | Description |
-|---------|-------------|
-| `clients.inc` | Client utilities |
-| `entities.inc` | Entity utilities |
-| `fc.inc` | Fortress Connected utilities |
-| `open_fortress.inc` | Open Fortress utilities |
-| `ripext/(...).inc` | HTTP utilities |
-| `tf2.inc` / `tf2/(...).inc` | Team Fortress 2 (and if applicable, [mod](https://store.steampowered.com/mods/440/)) utilities |
-| `tf2classified.inc` | Team Fortress 2 Classified utilities |
+[Yeah.](https://github.com/Serider-Lounge/SM-Utilities/tree/main/include/smutils)
 
 # <img src="https://yuexiawode.gallerycdn.vsassets.io/extensions/yuexiawode/sourcepawn/1.1.8/1673439019601/Microsoft.VisualStudio.Services.Icons.Default" width="32" height="32" style="vertical-align: text-bottom;"> Plugins
-## 💥 Server Explosion
+## Server Explosion
 ### Commands
 
 | Name | Usage | Description |
@@ -33,9 +28,6 @@ Useful commands and includes for server owners & plugin developers alike.
 | `sm_trigger_serverexplosion` | `[preset]` | Triggers a server explosion sequence. If no preset is specified, `default` is used. |
 
 ### Configuration
-
-> [!WARNING]
-> Slash comments aren't supported!
 
 #### [`presets.cfg`](https://github.com/Serider-Lounge/SM-Utilities/tree/main/configs/server_explosion/presets.cfg)
 
@@ -68,7 +60,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 
 ---
 
-## 🤖 Bots Fun
+## Bots Fun
 
 ### Supported
 - [RCBot2](https://github.com/APGRoboCop/rcbot2)
@@ -80,7 +72,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 |--------|---------|-------------|
 | `sm_bot_autoteambalance` | `1` | Whether bots are affected by auto-balance. |
 | `sm_bot_names` | `2` | Whether to use custom bot names. Allowed values: `0`, `1`, `2`.<br>If `0`, no custom names are used.<br>If `1`, only `default` names are used.<br>If `2`, rename bots based on their models. |
-| `sm_bot_quota_interval` | `1.0` | The interval at which to maintain the bot quota. |
+| `sm_bot_quota_interval` | `2.0` | The interval at which bots spawn. |
 | `sm_bot_quota_mode` | `balance` | Determines the type of quota. Allowed values: `fill`, `layer`, `balance`.<br>If `fill`, the server will adjust bots to keep sm_bot_quota total players in the game.<br>If `layer`, the server will adjust bots to keep teams balanced at bare minimum.<br>If `balance`, the server will adjust bots to keep teams balanced and force players to replace remaining bots. |
 | `sm_bot_quota` | `12` | Determines the total number of bots in the game.<br><img src="https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/440/033bdd91842b6aca0633ee1e5f3e6b82f2e8962f.ico" width="16" height="16" style="vertical-align: text-bottom;"> MVM is supported through `sm_bot_quota_mvm`. |
 | `sm_bot_quota_mvm` | `1` | <img src="https://cdn.fastly.steamstatic.com/steamcommunity/public/images/apps/440/033bdd91842b6aca0633ee1e5f3e6b82f2e8962f.ico" width="16" height="16" style="vertical-align: text-bottom;"> Whether to manage the bot quota in Mann Vs. Machine. |
@@ -113,7 +105,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 ### Configuration
 
 > [!WARNING]
-> Slash comments aren't supported!
+> Comments aren't actually supported!
 
 #### [`bots_fun.json`](https://github.com/Serider-Lounge/SM-Utilities/tree/main/configs/sm_utilities/bots_fun.json)
 
@@ -156,7 +148,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
   - `models`: Rename bots based on their model paths (`sm_bot_names` must be set to `2`).
 - `maps`: Whitelist/Blacklist bot types for maps.
 
-## 🧰 Essentials
+## Essentials
 
 ### ConVars
 
@@ -247,7 +239,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
   - `name`: Title of the contribution.
   - `url`: Link source of the contribution.
 
-## 🗺️ Map Utilities
+## Map Utilities
 
 ### Admin Commands
 
@@ -255,7 +247,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 |---------|-------------|
 | `sm_reloadmap` | Reloads the current map with a 3-second countdown. Displays a [hint](https://developer.valvesoftware.com/wiki/Env_instructor_hint) or [training message](https://github.com/arthurdead/sm-plugins/blob/master/addons/sourcemod/scripting/trainingmsg.sp) to all players. |
 
-## 👤 Player Utilities
+## Player Utilities
 
 ### ConVars
 
@@ -265,7 +257,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 | `sm_fastrespawn_ignore_bots` | `1` | Whether to ignore bots when counting players for fast respawn. |
 | `sm_fastrespawn_ignore_spectators` | `1` | Whether to ignore spectators when counting players for fast respawn. |
 
-## 🖥️ Server Utilities
+## Server Utilities
 
 ### ConVars
 
@@ -273,6 +265,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 |--------|---------|-------------|
 | `sm_quit_retry` | `1` | Whether to send retry command to clients on quit. |
 | `sm_restart_retry` | `1` | Whether to send retry command to clients on restart. |
+| `sm_shutdown_retry` | `1` | Whether to send retry command to clients on 'sv_shutdown'. |
 
 ### Admin Commands
 
@@ -280,7 +273,7 @@ https://github.com/user-attachments/assets/18b14705-3b3e-4046-9124-49215f99c853
 |---------|-------|-------------|
 | `sm_retry` | | Sends the `retry` command to a client, reconnecting them to the server. |
 
-## ⚔️ Friendly-Fire
+## Friendly-Fire Manager
 
 ### ConVars
 
