@@ -12,31 +12,29 @@ public Action Command_SetTeam(int client, int args)
     
     if (args == 1)
     {
-        GetCmdArg(1, teamName, sizeof(teamName));
-        GetCmdArgString(targetArg, sizeof(targetArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, teamName, teamName.size);
+        GetCmdArgString(targetArg, targetArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, teamName, sizeof(teamName));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, teamName, teamName.size);
     }
 
-    // Find the team
     int teamIndex = FindTeamByName(teamName);
     if (teamIndex < 0)
     {
-        CReplyToCommand(client, PLUGIN_PREFIX ... " Invalid team: {lightgreen}%s", teamName);
+        CReplyToCommand(client, PLUGIN_PREFIX ... " Invalid team: \x04%s", teamName);
         return Plugin_Handled;
     }
 
-    // Process target string
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -44,15 +42,15 @@ public Action Command_SetTeam(int client, int args)
         return Plugin_Handled;
     }
 
-    GetTeamName(teamIndex, teamName, sizeof(teamName));
+    GetTeamName(teamIndex, teamName, teamName.size);
 
-    Player target = null;
+    TFPlayer target = null;
     if (targetCount > 1)
     {
         for (int i = 0; i < targetCount; i++)
         {
-            target = new Player(targets[i]);
-            target.team = view_as<TFTeam>(teamIndex);
+            target = new TFPlayer(targets[i]);
+            target.ForceChangeTeam(view_as<TFTeam>(teamIndex));
         }
         CReplyToCommand(client, PLUGIN_PREFIX ... " Changed \x04%d\x01 players to \x04%s", targetCount, teamName);
     }
@@ -60,8 +58,8 @@ public Action Command_SetTeam(int client, int args)
     {
         for (int i = 0; i < targetCount; i++)
         {
-            target = new Player(targets[i]);
-            target.team = view_as<TFTeam>(teamIndex);
+            target = new TFPlayer(targets[i]);
+            target.ForceChangeTeam(view_as<TFTeam>(teamIndex));
         }
         CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Changed \x03%N\x01 to \x04%s", target.index, teamName);
     }
@@ -82,23 +80,23 @@ public Action Command_Health(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, valueArg, sizeof(valueArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, valueArg, valueArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, valueArg, sizeof(valueArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, valueArg, valueArg.size);
     }
 
     int value = StringToInt(valueArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -139,23 +137,23 @@ public Action Command_MaxHealth(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, valueArg, sizeof(valueArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, valueArg, valueArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, valueArg, sizeof(valueArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, valueArg, valueArg.size);
     }
 
     int value = StringToInt(valueArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -196,23 +194,23 @@ public Action Command_Armor(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, valueArg, sizeof(valueArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, valueArg, valueArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, valueArg, sizeof(valueArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, valueArg, valueArg.size);
     }
 
     int value = StringToInt(valueArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -252,19 +250,19 @@ public Action Command_GiveAmmo(int client, int args)
     char ammoTypeArg[16];
     char amountArg[16];
 
-    GetCmdArg(1, targetArg, sizeof(targetArg));
-    GetCmdArg(2, ammoTypeArg, sizeof(ammoTypeArg));
-    GetCmdArg(3, amountArg, sizeof(amountArg));
+    GetCmdArg(1, targetArg, targetArg.size);
+    GetCmdArg(2, ammoTypeArg, ammoTypeArg.size);
+    GetCmdArg(3, amountArg, amountArg.size);
 
     int ammoType = StringToInt(ammoTypeArg);
     int amount = StringToInt(amountArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -301,17 +299,17 @@ public Action Command_GiveClip(int client, int args)
     char targetArg[64];
     char amountArg[16];
 
-    GetCmdArg(1, targetArg, sizeof(targetArg));
-    GetCmdArg(2, amountArg, sizeof(amountArg));
+    GetCmdArg(1, targetArg, targetArg.size);
+    GetCmdArg(2, amountArg, amountArg.size);
 
     int amount = StringToInt(amountArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -321,11 +319,10 @@ public Action Command_GiveClip(int client, int args)
 
     for (int i = 0; i < targetCount; i++)
     {
-        int target = targets[i];
-        if (!IsClientInGame(target) || !IsPlayerAlive(target))
+        if (!IsClientInGame(targets[i]) || !IsPlayerAlive(targets[i]))
             continue;
 
-        int activeWeapon = GetEntPropEnt(target, Prop_Send, "m_hActiveWeapon");
+        int activeWeapon = GetEntPropEnt(targets[i], Prop_Send, "m_hActiveWeapon");
         if (activeWeapon != -1 && IsValidEntity(activeWeapon))
         {
             int currentClip = GetEntProp(activeWeapon, Prop_Send, "m_iClip1");
@@ -357,16 +354,16 @@ public Action Command_FireInput(int client, int args)
     char entityInput[64];
     char entityValue[64];
 
-    GetCmdArg(1, targetArg, sizeof(targetArg));
-    GetCmdArg(2, entityInput, sizeof(entityInput));
-    GetCmdArg(3, entityValue, sizeof(entityValue));
+    GetCmdArg(1, targetArg, targetArg.size);
+    GetCmdArg(2, entityInput, entityInput.size);
+    GetCmdArg(3, entityValue, entityValue.size);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -408,19 +405,19 @@ public Action Command_Respawn(int client, int args)
     char targetArg[64];
     if (args == 0)
     {
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
+        GetCmdArg(1, targetArg, targetArg.size);
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -428,11 +425,13 @@ public Action Command_Respawn(int client, int args)
         return Plugin_Handled;
     }
 
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        target.ForceRespawn();
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
+
+        g_ScriptCalls[ForceRespawn].ExecuteInScope(scope);
     }
 
     if (targetCount > 1)
@@ -441,8 +440,7 @@ public Action Command_Respawn(int client, int args)
     }
     else
     {
-        target = new TFPlayer(targets[0]);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Respawned \x03%N", target.index);
+        CReplyToCommandEx(client, targets[0], PLUGIN_PREFIX ... " Respawned \x03%N", targets[0]);
     }
 
     return Plugin_Handled;
@@ -451,9 +449,8 @@ public Action Command_Respawn(int client, int args)
 public Action Command_Credits(int client, int args)
 {
     if (!client || !IsClientInGame(client))
-    {
         return Plugin_Handled;
-    }
+
     ShowCreditsMenu(client);
     return Plugin_Handled;
 }
@@ -461,9 +458,8 @@ public Action Command_Credits(int client, int args)
 public Action Command_KillFeedShowSelfOnly(int client, int args)
 {
     if (!client || !IsClientInGame(client))
-    {
         return Plugin_Handled;
-    }
+
     g_KillFeedOnlySelf[client] = !g_KillFeedOnlySelf[client];
     CReplyToCommand(client, PLUGIN_PREFIX ... " Display kill feed from other players: \x05%t\x01", g_KillFeedOnlySelf[client] ? "No" : "Yes");
     return Plugin_Handled;
@@ -478,10 +474,10 @@ public Action Command_HintSay(int client, int args)
     }
 
     char targetArg[64];
-    GetCmdArg(1, targetArg, sizeof(targetArg));
+    GetCmdArg(1, targetArg, targetArg.size);
 
     char message[256];
-    GetCmdArg(2, message, sizeof(message));
+    GetCmdArg(2, message, message.size);
     
     if (message[0] == '\0')
     {
@@ -490,7 +486,7 @@ public Action Command_HintSay(int client, int args)
     }
 
     char durationArg[32];
-    GetCmdArg(3, durationArg, sizeof(durationArg));
+    GetCmdArg(3, durationArg, durationArg.size);
     int duration = StringToInt(durationArg);
     if (duration <= 0)
     {
@@ -501,15 +497,15 @@ public Action Command_HintSay(int client, int args)
     char icon[64];
     if (args >= 4)
     {
-        GetCmdArg(4, icon, sizeof(icon));
+        GetCmdArg(4, icon, icon.size);
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -523,17 +519,13 @@ public Action Command_HintSay(int client, int args)
     {
         target = new Player(targets[i]);
         if (!IsClientInGame(target.index))
-        {
             continue;
-        }
 
         Event event = CreateEvent("instructor_server_hint_create", true);
         if (event == null)
-        {
             continue;
-        }
 
-        FormatEx(hintName, sizeof(hintName), "sm_hint_%N", target.index);
+        FormatEx(hintName, hintName.size, "sm_hint_%N", target.index);
         event.SetString("hint_name", hintName);
         event.SetString("hint_replace_key", "sm_hint");
         event.SetInt("hint_activator_userid", GetClientUserId(target.index));
@@ -563,23 +555,23 @@ public Action Command_SetCollisionGroup(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, groupArg, sizeof(groupArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, groupArg, groupArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, groupArg, sizeof(groupArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, groupArg, groupArg.size);
     }
 
     int group = StringToInt(groupArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -618,33 +610,37 @@ public Action Command_AddAttribute(int client, int args)
     char valueArg[32] = "1.0";
     char durationArg[32] = "-1.0";
 
-    GetCmdArg(1, targetArg, sizeof(targetArg));
-    GetCmdArg(2, attrName, sizeof(attrName));
+    GetCmdArg(1, targetArg, targetArg.size);
+    GetCmdArg(2, attrName, attrName.size);
     if (args >= 3)
-        GetCmdArg(3, valueArg, sizeof(valueArg));
+        GetCmdArg(3, valueArg, valueArg.size);
     if (args >= 4)
-        GetCmdArg(4, durationArg, sizeof(durationArg));
+        GetCmdArg(4, durationArg, durationArg.size);
 
-    float value = StringToFloat(valueArg);
+    bool isStringValue = true;
+    float floatValue;
+    if (StringToFloatEx(valueArg, floatValue) > 0)
+    {
+        isStringValue = false;
+    }
     float duration = StringToFloat(durationArg);
 
-    /* If an attribute defindex is given instead of a name, resolve it to a name via the schema. */
     int attrDef = -1;
     if (StringToIntEx(attrName, attrDef) > 0)
     {
-        if (!g_Libraries[tf2itemschema] || !TFSchema_FindAttributeByDefIndex(attrDef, attrName, sizeof(attrName)))
+        if (!g_Libraries[tf2itemschema] || !TFSchema_FindAttributeByDefIndex(attrDef, attrName, attrName.size))
         {
-            CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown attribute defindex: {lightgreen}%d", attrDef);
+            CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown attribute defindex: \x04%d", attrDef);
             return Plugin_Handled;
         }
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -657,11 +653,31 @@ public Action Command_AddAttribute(int client, int args)
         PrecacheModel(valueArg, true);
     }
 
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        target.AddAttribute(attrName, value, duration);
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
+
+        bool isPlayer = (0 < entity && entity <= MaxClients);
+        int function;
+        if (isStringValue)
+        {
+            function = isPlayer ? AddCustomAttributeString : AddAttributeString;
+        }
+        else
+        {
+            function = isPlayer ? AddCustomAttribute : AddAttribute;
+        }
+
+        if (isStringValue)
+        {
+            g_ScriptCalls[function].ExecuteInScope(scope, attrName, valueArg, duration);
+        }
+        else
+        {
+            g_ScriptCalls[function].ExecuteInScope(scope, attrName, floatValue, duration);
+        }
     }
 
     if (targetCount > 1)
@@ -670,8 +686,7 @@ public Action Command_AddAttribute(int client, int args)
     }
     else
     {
-        target = new TFPlayer(targets[0]);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Applied \x05%s\x01 to \x03%N", attrName, target.index);
+        CReplyToCommandEx(client, targets[0], PLUGIN_PREFIX ... " Applied \x05%s\x01 to \x03%N", attrName, targets[0]);
     }
 
     return Plugin_Handled;
@@ -690,32 +705,33 @@ public Action Command_RemoveAttribute(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, attrName, sizeof(attrName));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, attrName, attrName.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, attrName, sizeof(attrName));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, attrName, attrName.size);
     }
 
-    /* If an attribute defindex is given instead of a name, resolve it to a name via the schema. */
+    bool isStringName = true;
     int attrDef = -1;
     if (StringToIntEx(attrName, attrDef) > 0)
     {
-        if (!g_Libraries[tf2itemschema] || !TFSchema_FindAttributeByDefIndex(attrDef, attrName, sizeof(attrName)))
+        isStringName = false;
+        if (!g_Libraries[tf2itemschema] || !TFSchema_FindAttributeByDefIndex(attrDef, attrName, attrName.size))
         {
-            CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown attribute defindex: {lightgreen}%d", attrDef);
+            CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown attribute defindex: \x04%d", attrDef);
             return Plugin_Handled;
         }
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -723,11 +739,24 @@ public Action Command_RemoveAttribute(int client, int args)
         return Plugin_Handled;
     }
 
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        target.RemoveAttribute(attrName);
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
+
+        bool isPlayer = (0 < entity && entity <= MaxClients);
+        int function;
+        if (isStringName)
+        {
+            function = isPlayer ? RemoveCustomAttributeString : RemoveAttributeString;
+        }
+        else
+        {
+            function = isPlayer ? RemoveCustomAttribute : RemoveAttribute;
+        }
+
+        g_ScriptCalls[function].ExecuteInScope(scope, attrName);
     }
 
     if (targetCount > 1)
@@ -736,8 +765,7 @@ public Action Command_RemoveAttribute(int client, int args)
     }
     else
     {
-        target = new TFPlayer(targets[0]);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Removed \x05%s\x01 from \x03%N", attrName, target.index);
+        CReplyToCommandEx(client, targets[0], PLUGIN_PREFIX ... " Removed \x05%s\x01 from \x03%N", attrName, targets[0]);
     }
 
     return Plugin_Handled;
@@ -757,23 +785,30 @@ public Action Command_GetAttribute(int client, int args)
 
     if (args == 2)
     {
-        strcopy(targetArg, sizeof(targetArg), "@me");
-        GetCmdArg(1, attrName, sizeof(attrName));
+        strcopy(targetArg, targetArg.size, "@me");
+        GetCmdArg(1, attrName, attrName.size);
         defaultValue = GetCmdArgFloat(2);
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, attrName, sizeof(attrName));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, attrName, attrName.size);
         defaultValue = GetCmdArgFloat(3);
     }
 
-    int targets[MAXPLAYERS];
+    bool isStringName = true;
+    int attrDef = -1;
+    if (StringToIntEx(attrName, attrDef) > 0)
+    {
+        isStringName = false;
+    }
+
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -781,12 +816,28 @@ public Action Command_GetAttribute(int client, int args)
         return Plugin_Handled;
     }
 
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        float value = target.GetAttribute(attrName, defaultValue);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Attribute \x05%s\x01 for \x03%N: \x04%.3f", attrName, target.index, value);
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
+
+        bool isPlayer = (0 < entity && entity <= MaxClients);
+        int function;
+        if (isStringName)
+        {
+            function = isPlayer ? GetCustomAttributeString : GetAttributeString;
+        }
+        else
+        {
+            function = isPlayer ? GetCustomAttribute : GetAttribute;
+        }
+
+        g_ScriptCalls[function].ExecuteInScope(scope, attrName, defaultValue);
+        
+        float value = g_ScriptCalls[function].GetReturnFloat();
+        
+        CReplyToCommandEx(client, entity, PLUGIN_PREFIX ... " Attribute \x05%s\x01 for \x03%N: \x04%.3f", attrName, entity, value);
     }
 
     return Plugin_Handled;
@@ -808,31 +859,31 @@ public Action Command_AddCondition(int client, int args)
     {
         case 1:
         {
-            GetCmdArg(1, condArg, sizeof(condArg));
-            strcopy(targetArg, sizeof(targetArg), "@me");
+            GetCmdArg(1, condArg, condArg.size);
+            strcopy(targetArg, targetArg.size, "@me");
         }
         case 2:
         {
-            GetCmdArg(1, targetArg, sizeof(targetArg));
-            GetCmdArg(2, condArg, sizeof(condArg));
+            GetCmdArg(1, targetArg, targetArg.size);
+            GetCmdArg(2, condArg, condArg.size);
         }
         default:
         {
-            GetCmdArg(1, targetArg, sizeof(targetArg));
-            GetCmdArg(2, condArg, sizeof(condArg));
-            GetCmdArg(3, durationArg, sizeof(durationArg));
+            GetCmdArg(1, targetArg, targetArg.size);
+            GetCmdArg(2, condArg, condArg.size);
+            GetCmdArg(3, durationArg, durationArg.size);
         }
     }
 
     int condition = StringToInt(condArg);
     float duration = StringToFloat(durationArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -840,11 +891,13 @@ public Action Command_AddCondition(int client, int args)
         return Plugin_Handled;
     }
 
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        target.AddCond(view_as<TFCond>(condition), duration);
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
+
+        g_ScriptCalls[AddCondEx].ExecuteInScope(scope, condition, duration, ScriptField_HScript, null);
     }
 
     if (targetCount > 1)
@@ -853,8 +906,7 @@ public Action Command_AddCondition(int client, int args)
     }
     else
     {
-        target = new TFPlayer(targets[0]);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Added condition \x05%d\x01 to \x03%N", condition, target.index);
+        CReplyToCommandEx(client, targets[0], PLUGIN_PREFIX ... " Added condition \x05%d\x01 to \x03%N", condition, targets[0]);
     }
 
     return Plugin_Handled;
@@ -873,23 +925,23 @@ public Action Command_RemoveCondition(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, condArg, sizeof(condArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, condArg, condArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, condArg, sizeof(condArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, condArg, condArg.size);
     }
 
     int condition = StringToInt(condArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -897,11 +949,13 @@ public Action Command_RemoveCondition(int client, int args)
         return Plugin_Handled;
     }
 
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        target.RemoveCond(view_as<TFCond>(condition));
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
+
+        g_ScriptCalls[RemoveCond].ExecuteInScope(scope, condition);
     }
 
     if (targetCount > 1)
@@ -910,8 +964,7 @@ public Action Command_RemoveCondition(int client, int args)
     }
     else
     {
-        target = new TFPlayer(targets[0]);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Removed condition \x05%d\x01 from \x03%N", condition, target.index);
+        CReplyToCommandEx(client, targets[0], PLUGIN_PREFIX ... " Removed condition \x05%d\x01 from \x03%N", condition, targets[0]);
     }
 
     return Plugin_Handled;
@@ -930,23 +983,23 @@ public Action Command_Currency(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, valueArg, sizeof(valueArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, valueArg, valueArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, valueArg, sizeof(valueArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, valueArg, valueArg.size);
     }
 
     int value = StringToInt(valueArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -987,23 +1040,23 @@ public Action Command_Scale(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, valueArg, sizeof(valueArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, valueArg, valueArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, valueArg, sizeof(valueArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, valueArg, valueArg.size);
     }
 
     float value = StringToFloat(valueArg);
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -1039,74 +1092,81 @@ public Action Command_SetClass(int client, int args)
         return Plugin_Handled;
     }
 
-    char targetArg[64];
+    char targetArg[64] = "@me";
     char className[32];
 
     if (args == 1)
     {
-        GetCmdArg(1, className, sizeof(className));
-        GetCmdArgString(targetArg, sizeof(targetArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, className, className.size);
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, className, sizeof(className));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, className, className.size);
     }
 
     TFClassType classType = TFClass_Unknown;
     int classId;
-    if (StringToIntEx(className, classId) > -1)
+    
+    if (StringToIntEx(className, classId) >= 0)
     {
         classType = view_as<TFClassType>(classId);
     }
-    else if (strncmp(className, "sc", 2) == 0)
+    else
     {
-        classType = TFClass_Scout;
-    }
-    else if (strncmp(className, "sn", 2) == 0)
-    {
-        classType = TFClass_Sniper;
-    }
-    else if (strncmp(className, "so", 2) == 0)
-    {
-        classType = TFClass_Soldier;
-    }
-    else if (className[0] == 'd')
-    {
-        classType = TFClass_DemoMan;
-    }
-    else if (className[0] == 'm')
-    {
-        classType = TFClass_Medic;
-    }
-    else if (className[0] == 'h')
-    {
-        classType = TFClass_Heavy;
-    }
-    else if (className[0] == 'p')
-    {
-        classType = TFClass_Pyro;
-    }
-    else if (strncmp(className, "sp", 2) == 0)
-    {
-        classType = TFClass_Spy;
-    }
-    else if (className[0] == 'e')
-    {
-        classType = TFClass_Engineer;
-    }
-    else if (className[0] == 'c')
-    {
-        classType = TFClass_Civilian;
+        if (StrContains(className, "sc", false) == 0)
+        {
+            classType = TFClass_Scout;
+        }
+        else if (StrContains(className, "sn", false) == 0)
+        {
+            classType = TFClass_Sniper;
+        }
+        else if (StrContains(className, "so", false) == 0)
+        {
+            classType = TFClass_Soldier;
+        }
+        else if (className[0] == 'd' || className[0] == 'D')
+        {
+            classType = TFClass_DemoMan;
+        }
+        else if (className[0] == 'm' || className[0] == 'M')
+        {
+            classType = TFClass_Medic;
+        }
+        else if (className[0] == 'h' || className[0] == 'H')
+        {
+            classType = TFClass_Heavy;
+        }
+        else if (className[0] == 'p' || className[0] == 'P')
+        {
+            classType = TFClass_Pyro;
+        }
+        else if (StrContains(className, "sp", false) == 0)
+        {
+            classType = TFClass_Spy;
+        }
+        else if (className[0] == 'e' || className[0] == 'E')
+        {
+            classType = TFClass_Engineer;
+        }
+        else if (className[0] == 'c' || className[0] == 'C')
+        {
+            classType = TFClass_Civilian;
+        }
+        else
+        {
+            CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown class: \x05%s", className);
+            return Plugin_Handled;
+        }
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -1114,43 +1174,24 @@ public Action Command_SetClass(int client, int args)
         return Plugin_Handled;
     }
 
-    char classDisplayName[32] = "Undefined";
-    Regex classNameRegex = new Regex("models/player/([^/]+)\\.mdl", PCRE_CASELESS);
-    bool hasClassDisplayName;
-
-    TFPlayer target = null;
     for (int i = 0; i < targetCount; i++)
     {
-        target = new TFPlayer(targets[i]);
-        float origin[3];
-        GetClientAbsOrigin(target.index, origin);
+        TF2_SetPlayerClass(targets[i], classType);
+        
+        ScriptHandle scope = VScript_EntityToHScript(targets[i]);
+        if (!scope)
+            continue;
 
-        target.classtype = classType;
-        target.ForceRespawn();
-        TeleportEntity(target.index, origin);
-
-        if (!hasClassDisplayName && classNameRegex != null)
-        {
-            char modelPath[PLATFORM_MAX_PATH];
-            GetClientModel(target.index, modelPath, sizeof(modelPath));
-
-            if (classNameRegex.Match(modelPath) >= 2 && classNameRegex.GetSubString(1, classDisplayName, sizeof(classDisplayName)))
-            {
-                classDisplayName[0] = CharToUpper(classDisplayName[0]);
-                hasClassDisplayName = true;
-            }
-        }
+        g_ScriptCalls[ForceRespawn].ExecuteInScope(scope);
     }
-    delete classNameRegex;
 
     if (targetCount > 1)
     {
-        CReplyToCommand(client, PLUGIN_PREFIX ... " Changed \x04%d\x01 players into \x05%s", targetCount, classDisplayName);
+        CReplyToCommand(client, PLUGIN_PREFIX ... " Changed the class of \x04%d\x01 players", targetCount);
     }
     else
     {
-        target = new TFPlayer(targets[0]);
-        CReplyToCommandEx(client, target.index, PLUGIN_PREFIX ... " Changed \x03%N\x01 into \x05%s", target.index, classDisplayName);
+        CReplyToCommandEx(client, targets[0], PLUGIN_PREFIX ... " Changed \x03%N\x01's class", targets[0]);
     }
 
     return Plugin_Handled;
@@ -1188,9 +1229,7 @@ public Action Command_ThirdPerson(int client, int args)
 public Action Command_GiveWeapon(int client, int args)
 {
     if (!g_Libraries[tf2itemschema])
-    {
         return Plugin_Handled;
-    }
 
     if (args < 2)
     {
@@ -1200,17 +1239,17 @@ public Action Command_GiveWeapon(int client, int args)
 
     char targetArg[64];
     char itemArg[64];
-    char classArg[64] = "";
+    char classArg[64];
     int overrideDef = -1;
 
-    GetCmdArg(1, targetArg, sizeof(targetArg));
-    GetCmdArg(2, itemArg, sizeof(itemArg));
+    GetCmdArg(1, targetArg, targetArg.size);
+    GetCmdArg(2, itemArg, itemArg.size);
 
     /* Optional classname and defindex overrides (in no particular order). */
     for (int i = 3; i <= args; i++)
     {
         char overrideArg[64];
-        GetCmdArg(i, overrideArg, sizeof(overrideArg));
+        GetCmdArg(i, overrideArg, overrideArg.size);
 
         int overrideIndex;
         if (StringToIntEx(overrideArg, overrideIndex) > 0)
@@ -1219,26 +1258,25 @@ public Action Command_GiveWeapon(int client, int args)
         }
         else
         {
-            strcopy(classArg, sizeof(classArg), overrideArg);
+            strcopy(classArg, classArg.size, overrideArg);
         }
     }
 
-    /* Resolve the requested item into a schema name. */
     char itemName[64];
-    strcopy(itemName, sizeof(itemName), itemArg);
+    strcopy(itemName, itemName.size, itemArg);
 
     if (TFSchema_FindItemByName(itemName) < 0)
     {
-        CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown item: {lightgreen}%s", itemName);
+        CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown item: \x04%s", itemName);
         return Plugin_Handled;
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
 
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -1269,9 +1307,7 @@ public Action Command_GiveWeapon(int client, int args)
 public Action Command_RemoveWeapon(int client, int args)
 {
     if (!g_Libraries[tf2itemschema])
-    {
         return Plugin_Handled;
-    }
 
     if (args < 1)
     {
@@ -1284,30 +1320,29 @@ public Action Command_RemoveWeapon(int client, int args)
 
     if (args == 1)
     {
-        GetCmdArg(1, itemArg, sizeof(itemArg));
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        GetCmdArg(1, itemArg, itemArg.size);
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
-        GetCmdArg(2, itemArg, sizeof(itemArg));
+        GetCmdArg(1, targetArg, targetArg.size);
+        GetCmdArg(2, itemArg, itemArg.size);
     }
 
-    /* Resolve the requested item into a schema name. */
     char itemName[64];
-    strcopy(itemName, sizeof(itemName), itemArg);
+    strcopy(itemName, itemName.size, itemArg);
 
     if (TFSchema_FindItemByName(itemName) < 0)
     {
-        CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown item: {lightgreen}%s", itemName);
+        CReplyToCommand(client, PLUGIN_PREFIX ... " Unknown item: \x04%s", itemName);
         return Plugin_Handled;
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -1338,25 +1373,23 @@ public Action Command_RemoveWeapon(int client, int args)
 public Action Command_StripWeapons(int client, int args)
 {
     if (!g_Libraries[tf2itemschema])
-    {
         return Plugin_Handled;
-    }
 
     char targetArg[64];
     if (args == 0)
     {
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
+        GetCmdArg(1, targetArg, targetArg.size);
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_ALIVE, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_ALIVE, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -1390,25 +1423,23 @@ public Action Command_StripWeapons(int client, int args)
 public Action Command_GetWeapons(int client, int args)
 {
     if (!g_Libraries[tf2itemschema])
-    {
         return Plugin_Handled;
-    }
 
     char targetArg[64];
     if (args == 0)
     {
-        strcopy(targetArg, sizeof(targetArg), "@me");
+        strcopy(targetArg, targetArg.size, "@me");
     }
     else
     {
-        GetCmdArg(1, targetArg, sizeof(targetArg));
+        GetCmdArg(1, targetArg, targetArg.size);
     }
 
-    int targets[MAXPLAYERS];
+    int[] targets = new int[MaxClients + 1];
     int targetCount;
     char targetName[MAX_TARGET_LENGTH];
     bool tn_is_ml;
-    targetCount = ProcessTargetString(targetArg, client, targets, sizeof(targets), COMMAND_FILTER_CONNECTED, targetName, sizeof(targetName), tn_is_ml);
+    targetCount = ProcessTargetString(targetArg, client, targets, targets.size, COMMAND_FILTER_CONNECTED, targetName, targetName.size, tn_is_ml);
 
     if (targetCount <= 0)
     {
@@ -1418,33 +1449,33 @@ public Action Command_GetWeapons(int client, int args)
 
     for (int i = 0; i < targetCount; i++)
     {
-        int target = targets[i];
-        if (!IsClientInGame(target))
+        if (!IsClientInGame(targets[i]))
             continue;
 
-        ArrayList weapons = TFSchema_GetPlayerWeapons(target, true);
+        ArrayList weapons = TFSchema_GetPlayerWeapons(targets[i], true);
         if (weapons == null || weapons.Length == 0)
         {
-            CReplyToCommandEx(client, target, PLUGIN_PREFIX ... " \x03%N\x01 has no weapons.", target);
+            CReplyToCommandEx(client, targets[i], PLUGIN_PREFIX ... " \x03%N\x01 has no weapons.", targets[i]);
             if (weapons != null)
                 delete weapons;
+
             continue;
         }
 
-        char weaponList[1024] = "";
+        char weaponList[256];
         char weaponName[64];
         for (int j = 0; j < weapons.Length; j++)
         {
-            weapons.GetString(j, weaponName, sizeof(weaponName));
-            Format(weaponName, sizeof(weaponName), "\x05%s\x01", weaponName);
+            weapons.GetString(j, weaponName, weaponName.size);
+            Format(weaponName, weaponName.size, "\x05%s\x01", weaponName);
             if (j > 0)
             {
-                StrCat(weaponList, sizeof(weaponList), ", ");
+                StrCat(weaponList, weaponList.size, ", ");
             }
-            StrCat(weaponList, sizeof(weaponList), weaponName);
+            StrCat(weaponList, weaponList.size, weaponName);
         }
 
-        CReplyToCommandEx(client, target, PLUGIN_PREFIX ... " \x03%N\x01's Weapons: %s", target, weaponList);
+        CReplyToCommandEx(client, targets[i], PLUGIN_PREFIX ... " \x03%N\x01's Weapons: %s", targets[i], weaponList);
         delete weapons;
     }
 

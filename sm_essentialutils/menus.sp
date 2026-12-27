@@ -9,7 +9,7 @@ public int MenuHandler_Credits(Menu menu, MenuAction action, int param1, int par
     {
         int client = param1;
         char contributor[64];
-        menu.GetItem(param2, contributor, sizeof(contributor));
+        menu.GetItem(param2, contributor, contributor.size);
         ShowCreditsContributorMenu(client, contributor);
     }
     return 0;
@@ -29,7 +29,7 @@ public int MenuHandler_CreditsContributor(Menu menu, MenuAction action, int para
     {
         int client = param1;
         char itemInfo[32];
-        menu.GetItem(param2, itemInfo, sizeof(itemInfo));
+        menu.GetItem(param2, itemInfo, itemInfo.size);
 
         if (strcmp(itemInfo, "contributions") == 0)
         {
@@ -38,12 +38,10 @@ public int MenuHandler_CreditsContributor(Menu menu, MenuAction action, int para
         }
 
         if (strcmp(itemInfo, "steam") != 0)
-        {
             return 0;
-        }
 
         char path[PLATFORM_MAX_PATH];
-        BuildPath(Path_SM, path, sizeof(path), "configs/sm_utilities/credits.json");
+        BuildPath(Path_SM, path, path.size, "configs/sm_utilities/credits.json");
 
         JSONObject json = JSONObject.FromFile(path);
         if (json == null)
@@ -64,10 +62,10 @@ public int MenuHandler_CreditsContributor(Menu menu, MenuAction action, int para
                     continue;
 
                 char name[256];
-                entry.GetString("name", name, sizeof(name));
+                entry.GetString("name", name, name.size);
                 if (strcmp(name, g_CreditsSelection[client]) == 0)
                 {
-                    entry.GetString("url", url, sizeof(url));
+                    entry.GetString("url", url, url.size);
                     break;
                 }
             }
@@ -100,20 +98,18 @@ public int MenuHandler_CreditsContributions(Menu menu, MenuAction action, int pa
     {
         int client = param1;
         char itemInfo[32];
-        menu.GetItem(param2, itemInfo, sizeof(itemInfo));
+        menu.GetItem(param2, itemInfo, itemInfo.size);
 
         if (strncmp(itemInfo, "contrib:", 8) != 0)
-        {
             return 0;
-        }
 
         // Extract contribution index
         char indexStr[16];
-        strcopy(indexStr, sizeof(indexStr), itemInfo[8]);
+        strcopy(indexStr, indexStr.size, itemInfo[8]);
         int contribIndex = StringToInt(indexStr);
 
         char path[PLATFORM_MAX_PATH];
-        BuildPath(Path_SM, path, sizeof(path), "configs/sm_utilities/credits.json");
+        BuildPath(Path_SM, path, path.size, "configs/sm_utilities/credits.json");
 
         JSONObject json = JSONObject.FromFile(path);
         if (json == null)
@@ -122,7 +118,7 @@ public int MenuHandler_CreditsContributions(Menu menu, MenuAction action, int pa
             return 0;
         }
 
-        char url[256] = "";
+        char url[256];
         JSONArray creditsArray = view_as<JSONArray>(view_as<JSONObject>(json).Get("credits"));
         if (creditsArray != null)
         {
@@ -134,7 +130,7 @@ public int MenuHandler_CreditsContributions(Menu menu, MenuAction action, int pa
                     continue;
 
                 char name[256];
-                entry.GetString("name", name, sizeof(name));
+                entry.GetString("name", name, name.size);
                 if (strcmp(name, g_CreditsSelection[client]) == 0)
                 {
                     JSONArray contributions = view_as<JSONArray>(entry.Get("contributions"));
@@ -143,7 +139,7 @@ public int MenuHandler_CreditsContributions(Menu menu, MenuAction action, int pa
                         JSONObject contrib = view_as<JSONObject>(contributions.Get(contribIndex));
                         if (contrib != null)
                         {
-                            contrib.GetString("url", url, sizeof(url));
+                            contrib.GetString("url", url, url.size);
                         }
                     }
                     break;

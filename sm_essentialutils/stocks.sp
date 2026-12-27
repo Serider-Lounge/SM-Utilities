@@ -5,7 +5,7 @@ stock void ShowCreditsMenu(int client)
     menu.SetTitle("Credits");
 
     char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), "configs/sm_utilities/credits.json");
+    BuildPath(Path_SM, path, path.size, "configs/sm_utilities/credits.json");
 
     JSONObject json = JSONObject.FromFile(path);
     if (json == null)
@@ -32,7 +32,7 @@ stock void ShowCreditsMenu(int client)
             continue;
 
         char name[256];
-        entry.GetString("name", name, sizeof(name));
+        entry.GetString("name", name, name.size);
         if (name[0] != '\0')
         {
             menu.AddItem(name, name);
@@ -53,7 +53,7 @@ stock void ShowCreditsContributorMenu(int client, const char[] contributor)
     strcopy(g_CreditsSelection[client], sizeof(g_CreditsSelection[]), contributor);
 
     char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), "configs/sm_utilities/credits.json");
+    BuildPath(Path_SM, path, path.size, "configs/sm_utilities/credits.json");
 
     JSONObject json = JSONObject.FromFile(path);
     if (json == null)
@@ -81,13 +81,13 @@ stock void ShowCreditsContributorMenu(int client, const char[] contributor)
             continue;
 
         char name[256];
-        entry.GetString("name", name, sizeof(name));
+        entry.GetString("name", name, name.size);
         if (strcmp(name, contributor) == 0)
         {
             found = true;
             
             char url[256];
-            entry.GetString("url", url, sizeof(url));
+            entry.GetString("url", url, url.size);
             if (url[0] != '\0')
             {
                 if (StrContains(url, "steamcommunity.com") != -1)
@@ -119,7 +119,7 @@ stock void ShowCreditsContributorMenu(int client, const char[] contributor)
 stock void ShowCreditsContributionsMenu(int client)
 {
     char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), "configs/sm_utilities/credits.json");
+    BuildPath(Path_SM, path, path.size, "configs/sm_utilities/credits.json");
 
     JSONObject json = JSONObject.FromFile(path);
     if (json == null)
@@ -149,7 +149,7 @@ stock void ShowCreditsContributionsMenu(int client)
             continue;
 
         char name[256];
-        entry.GetString("name", name, sizeof(name));
+        entry.GetString("name", name, name.size);
         if (strcmp(name, g_CreditsSelection[client]) == 0)
         {
             found = true;
@@ -165,15 +165,15 @@ stock void ShowCreditsContributionsMenu(int client)
                         continue;
 
                     char contribName[128];
-                    contrib.GetString("name", contribName, sizeof(contribName));
+                    contrib.GetString("name", contribName, contribName.size);
                     if (contribName[0] == '\0')
-                        strcopy(contribName, sizeof(contribName), "Unnamed contribution");
+                        strcopy(contribName, contribName.size, "Unnamed contribution");
 
                     char contribUrl[256];
-                    contrib.GetString("url", contribUrl, sizeof(contribUrl));
+                    contrib.GetString("url", contribUrl, contribUrl.size);
 
                     char itemInfo[32];
-                    FormatEx(itemInfo, sizeof(itemInfo), "contrib:%d", j);
+                    FormatEx(itemInfo, itemInfo.size, "contrib:%d", j);
 
                     if (contribUrl[0] != '\0')
                     {

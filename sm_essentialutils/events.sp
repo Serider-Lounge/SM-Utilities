@@ -1,8 +1,6 @@
 // player_spawn
 public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast)
 {
-    int client = GetClientOfUserId(event.GetInt("userid"));
-
     // Third-Person
     CreateTimer(0.1, Timer_PlayerSpawn, event.GetInt("userid"), TIMER_FLAG_NO_MAPCHANGE);
 }

@@ -5,6 +5,7 @@
 #include <entitylump>
 
 #include <smutils/clients>
+#include <vscript>
 
 #undef REQUIRE_EXTENSIONS
 #include <smutils/tf2>
@@ -56,6 +57,35 @@ enum
 
 ConVar g_ConVars[MAX_CONVARS];
 
+enum
+{
+    /* Team Fortress 2 */
+    // Attributes
+    AddAttribute,
+    AddAttributeString, // TF2C Only
+    AddCustomAttribute,
+    AddCustomAttributeString, // TF2C Only
+    RemoveAttribute,
+    RemoveAttributeString, // TF2C Only
+    RemoveCustomAttribute,
+    RemoveCustomAttributeString, // TF2C Only
+    GetAttribute,
+    GetAttributeString, // TF2C Only
+    GetCustomAttribute,
+    GetCustomAttributeString, // TF2C Only
+    
+    // Conditions
+    AddCondEx,
+    RemoveCond,
+
+    // Misc.
+    ForceRespawn,
+
+    MAX_SCRIPT_CALLS
+}
+
+ScriptCall g_ScriptCalls[MAX_SCRIPT_CALLS];
+
 char g_CreditsSelection[MAXPLAYERS + 1][256];
 char g_GameDir[64];
 
@@ -72,7 +102,7 @@ public Plugin myinfo =
     name = "SM Utilities | Essentials",
     author = "Heapons",
     description = "Tools and utilities for Source games",
-    version = "26w42a",
+    version = "26w53a",
     url = "https://github.com/Heapons/SM-Utilities"
 };
 
@@ -82,7 +112,7 @@ public void OnPluginStart()
     LoadTranslations("common.phrases");
 
     /* Variables */
-    GetGameFolderName(g_GameDir, sizeof(g_GameDir));
+    GetGameFolderName(g_GameDir, g_GameDir.size);
 
     EngineVersion engine = GetEngineVersion();
     g_TF2SDK = (engine == Engine_TF2);
@@ -102,6 +132,22 @@ public void OnPluginStart()
 	    	delete kv;
 	    }
     }
+
+    g_ScriptCalls[AddAttribute]                = new ScriptCall("AddAttribute", ScriptField_Bool, ScriptField_String, ScriptField_Float, ScriptField_Float);
+    g_ScriptCalls[AddCustomAttribute]          = new ScriptCall("AddCustomAttribute", ScriptField_Bool, ScriptField_String, ScriptField_Float, ScriptField_Float);
+    g_ScriptCalls[AddAttributeString]          = new ScriptCall("AddAttributeString", ScriptField_Bool, ScriptField_String, ScriptField_String, ScriptField_Float);
+    g_ScriptCalls[AddCustomAttributeString]    = new ScriptCall("AddCustomAttributeString", ScriptField_Bool, ScriptField_String, ScriptField_String, ScriptField_Float);
+    g_ScriptCalls[RemoveAttribute]             = new ScriptCall("RemoveAttribute", ScriptField_Bool, ScriptField_String);
+    g_ScriptCalls[RemoveAttributeString]       = new ScriptCall("RemoveAttributeString", ScriptField_Bool, ScriptField_String);
+    g_ScriptCalls[RemoveCustomAttribute]       = new ScriptCall("RemoveCustomAttribute", ScriptField_Bool, ScriptField_String);
+    g_ScriptCalls[RemoveCustomAttributeString] = new ScriptCall("RemoveCustomAttributeString", ScriptField_Bool, ScriptField_String);
+    g_ScriptCalls[GetAttribute]                = new ScriptCall("GetAttribute", ScriptField_Float, ScriptField_String, ScriptField_Float);
+    g_ScriptCalls[GetAttributeString]          = new ScriptCall("GetAttributeString", ScriptField_Float, ScriptField_String, ScriptField_Float);
+    g_ScriptCalls[GetCustomAttribute]          = new ScriptCall("GetCustomAttribute", ScriptField_Float, ScriptField_String, ScriptField_Float);
+    g_ScriptCalls[GetCustomAttributeString]    = new ScriptCall("GetCustomAttributeString", ScriptField_Float, ScriptField_String, ScriptField_Float);
+    g_ScriptCalls[AddCondEx]                   = new ScriptCall("AddCondEx", ScriptField_Void, ScriptField_Int, ScriptField_Float);
+    g_ScriptCalls[RemoveCond]                  = new ScriptCall("RemoveCond", ScriptField_Void, ScriptField_Int);
+    g_ScriptCalls[ForceRespawn]                = new ScriptCall("ForceRespawn", ScriptField_Void);
 
     /* ConVars */
     if (strcmp(g_GameDir, "tf2classified") == 0)
@@ -135,8 +181,9 @@ public void OnPluginStart()
     /* Events */
     HookEvent("player_spawn", Event_PlayerSpawn);
     HookEvent("player_death", Event_PlayerDeath, EventHookMode_Pre);
-    if (HookEventEx("teamplay_round_start", Event_TeamplayRoundStart))
+    if (g_TF2SDK)
     {
+        HookEvent("teamplay_round_start", Event_TeamplayRoundStart)
         HookEvent("teamplay_round_active", Event_TeamplayRoundStart);
         HookEvent("teamplay_setup_finished", Event_TeamplaySetupFinished);
     }
@@ -156,13 +203,16 @@ public void OnPluginStart()
     RegAdminCmd("sm_fireinput", Command_FireInput, ADMFLAG_GENERIC);
     RegAdminCmd("sm_setcollision", Command_SetCollisionGroup, ADMFLAG_GENERIC);
 
-    RegAdminCmd("sm_respawn", Command_Respawn, ADMFLAG_GENERIC);
+    if (g_TF2SDK)
+    {
+        RegAdminCmd("sm_respawn", Command_Respawn, ADMFLAG_GENERIC);
+    }
 
     RegAdminCmd("sm_health", Command_Health, ADMFLAG_GENERIC);
     RegAdminCmd("sm_maxhealth", Command_MaxHealth, ADMFLAG_GENERIC);
 
     RegAdminCmd("sm_armor", Command_Armor, ADMFLAG_GENERIC);
-    RegAdminCmd("sm_giveammo", Command_GiveAmmo, ADMFLAG_GENERIC); // sm_giveammo <target> <ammo_type> <amount>
+    RegAdminCmd("sm_giveammo", Command_GiveAmmo, ADMFLAG_GENERIC);
     RegAdminCmd("sm_giveclip", Command_GiveClip, ADMFLAG_GENERIC);
 
     RegAdminCmd("sm_scale", Command_Scale, ADMFLAG_GENERIC);
@@ -187,11 +237,11 @@ public void OnPluginStart()
             "attribute"
         };
         char cmd[64];
-        for (int i = 0; i < sizeof(cmdPrefixes); i++)
+        for (int i = 0; i < cmdPrefixes.size; i++)
         {
-            for (int j = 0; j < sizeof(cmdSuffixes); j++)
+            for (int j = 0; j < cmdSuffixes.size; j++)
             {
-                FormatEx(cmd, sizeof(cmd), "sm_%s%s", cmdPrefixes[i], cmdSuffixes[j]);
+                FormatEx(cmd, cmd.size, "sm_%s%s", cmdPrefixes[i], cmdSuffixes[j]);
                 switch (i)
                 {
                     case 0: RegAdminCmd(cmd, Command_AddAttribute, ADMFLAG_GENERIC);
@@ -314,9 +364,9 @@ public void OnMapInit()
         for (int i = lumpLength - 1; i >= 0; i--)
         {
             entry = EntityLump.Get(i);
-            if (entry.GetNextKey("classname", classname, sizeof(classname), -1) != -1 && strcmp(classname, "logic_script", false) == 0)
+            if (entry.GetNextKey("classname", classname, classname.size, -1) != -1 && strcmp(classname, "logic_script", false) == 0)
             {
-                if (entry.GetNextKey("vscripts", buffer, sizeof(buffer), -1) != -1 && StrContains(buffer, "vip.nut", false) != -1)
+                if (entry.GetNextKey("vscripts", buffer, buffer.size, -1) != -1 && StrContains(buffer, "vip.nut", false) != -1)
                 {
                     isVScriptVIP = true;
                     EntityLump.Erase(i);
@@ -325,7 +375,7 @@ public void OnMapInit()
                 }
             }
             pos = -1;
-            while ((pos = entry.GetNextKey("OnMapSpawn", buffer, sizeof(buffer), pos)) != -1)
+            while ((pos = entry.GetNextKey("OnMapSpawn", buffer, buffer.size, pos)) != -1)
             {
                 if (StrContains(buffer, "cane", false) != -1)
                 {
@@ -362,10 +412,10 @@ public void OnMapStart()
 
     for (int i = 0; i < teamCount; i++)
     {
-        GetTeamName(i, teamName, sizeof(teamName));
-        strcopy(targetFilter, sizeof(targetFilter), teamName);
+        GetTeamName(i, teamName, teamName.size);
+        strcopy(targetFilter, targetFilter.size, teamName);
         targetFilter[0] = CharToLower(targetFilter[0]);
-        Format(targetFilter, sizeof(targetFilter), "@%s", targetFilter);
+        Format(targetFilter, targetFilter.size, "@%s", targetFilter);
         AddMultiTargetFilter(targetFilter, TargetFilter_Team, teamName, false);
     }
 }
