@@ -415,13 +415,6 @@ class TFPlayer
         return this.AcceptInput("SetCustomModelWithClassAnimations");
     }
 
-    bool DropFlag(bool silent = false)
-    {
-        char script[64];
-        Format(script, script.size, "self.DropFlag(%b)", silent);
-        return this.RunScriptCode(script);
-    }
-
     bool SetForcedTauntCam(bool toggle = true)
     {
         SetVariantInt(view_as<int>(toggle));
