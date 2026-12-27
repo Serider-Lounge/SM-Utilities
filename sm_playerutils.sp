@@ -3,9 +3,6 @@
 
 #include <smutils/clients>
 
-#undef REQUIRE_EXTENSIONS
-#include <smutils/tf2>
-
 #define PLUGIN_PREFIX "[\x03SM Utilities\x01]"
 
 enum
@@ -25,7 +22,7 @@ public Plugin myinfo =
     name = "SM Utilities | Player Utilities",
     author = "Heapons",
     description = "Tools and utilities for managing players",
-    version = "26w42a",
+    version = "26w53a",
     url = "https://github.com/Heapons/SM-Utilities"
 };
 
@@ -45,14 +42,9 @@ public void OnPluginStart()
             case mp_disable_respawn_times:
                 continue;
         }
-        g_ConVars[i].AddChangeHook(OnConVarChanged);
+        g_ConVars[i].AddChangeHook(UpdateFastRespawn);
     }
 
-    UpdateFastRespawn();
-}
-
-void OnConVarChanged(ConVar convar, const char[] oldValue, const char[] newValue)
-{
     UpdateFastRespawn();
 }
 
