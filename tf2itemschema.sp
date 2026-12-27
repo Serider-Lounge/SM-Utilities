@@ -1,9 +1,10 @@
 #include <sourcemod>
 #include <sdktools>
 #include <keyvalues>
-#include <ripext/json>
+#include <ripext>
 #include <tf2itemschema>
 #include <multicolors>
+#include <vscript>
 
 #define MAX_WEAPONS 48
 
@@ -30,7 +31,7 @@ public Plugin myinfo =
     name = "TF2 Item Schema",
     author = "Heapons",
     description = "API to manage TF2 items and attributes.",
-    version = "26w50a",
+    version = "26w53a",
     url = "https://github.com/Heapons/SM-Utilities"
 };
 
@@ -53,8 +54,8 @@ public void OnPluginStart()
 {
 	g_Convars[debug_prints] = CreateConVar("tf2itemschema_debug_prints", "0", "Enable debug prints for TF2 Item Schema.", FCVAR_PLUGIN, true, 0.0, true, 1.0);
 
-	GetGameFolderName(g_GameDir, sizeof(g_GameDir));
-	BuildPath(Path_SM, g_PathJSON, sizeof(g_PathJSON), "data/sm_utilities/items_game.json");
+	GetGameFolderName(g_GameDir, g_GameDir.size);
+	BuildPath(Path_SM, g_PathJSON, g_PathJSON.size, "data/sm_utilities/items_game.json");
 
 	if (!FileExists(g_PathJSON))
 	{
@@ -79,7 +80,7 @@ void GenerateSchema()
 	if (!dirExists)
 	{
 		char dir[PLATFORM_MAX_PATH];
-		BuildPath(Path_SM, dir, sizeof(dir), "data/sm_utilities");
+		BuildPath(Path_SM, dir, dir.size, "data/sm_utilities");
 		if (!DirExists(dir))
 		{
 			CreateDirectory(dir);
@@ -104,15 +105,14 @@ void GenerateSchema()
 	AddSourceWithBases(files, seen, "scripts/items/items_game.txt");
 	if (strcmp(g_GameDir, "tf2classified") == 0)
 	{
-		/* Map-specific items overwrite custom ones. */
 		AddSourceWithBases(files, seen, "scripts/items/custom_items_game.txt");
 
 		char mapName[96];
-		GetCurrentMap(mapName, sizeof(mapName));
+		GetCurrentMap(mapName, mapName.size);
 		if (mapName[0] != '\0')
 		{
 			char mapFile[PLATFORM_MAX_PATH];
-			FormatEx(mapFile, sizeof(mapFile), "scripts/items/%s_items_game.txt", mapName);
+			FormatEx(mapFile, mapFile.size, "scripts/items/%s_items_game.txt", mapName);
 			AddSourceWithBases(files, seen, mapFile);
 		}
 	}
@@ -124,7 +124,7 @@ void GenerateSchema()
 	char path[PLATFORM_MAX_PATH];
 	for (int i = 0; i < files.Length; i++)
 	{
-		files.GetString(i, path, sizeof(path));
+		files.GetString(i, path, path.size);
 
 		KeyValues kv = new KeyValues("schema");
 		if (kv.ImportFromFile(path))
@@ -167,9 +167,7 @@ void GenerateSchema()
 void AddSourceWithBases(ArrayList files, StringMap seen, const char[] path)
 {
 	if (files == null || seen == null || seen.ContainsKey(path))
-	{
 		return;
-	}
 	seen.SetValue(path, true);
 
 	char basePath[PLATFORM_MAX_PATH], relPath[PLATFORM_MAX_PATH];
@@ -178,13 +176,11 @@ void AddSourceWithBases(ArrayList files, StringMap seen, const char[] path)
 	if (file != null)
 	{
 		char line[PLATFORM_MAX_PATH];
-		while (file.ReadLine(line, sizeof(line)))
+		while (file.ReadLine(line, line.size))
 		{
 			TrimString(line);
 			if (line[0] == '\0' || line[0] == '/')
-			{
 				continue;
-			}
 			
 			if (strncmp(line, "#base", 5) != 0)
 			{
@@ -194,14 +190,12 @@ void AddSourceWithBases(ArrayList files, StringMap seen, const char[] path)
 			int first = FindCharInString(line, '"');
 			int last = FindCharInString(line, '"', true);
 			if (first == -1 || last <= first)
-			{
 				continue;
-			}
 
-			strcopy(relPath, sizeof(relPath), line[first + 1]);
+			strcopy(relPath, relPath.size, line[first + 1]);
 			relPath[last - first - 1] = '\0';
 
-			FormatEx(basePath, sizeof(basePath), "scripts/items/%s", relPath);
+			FormatEx(basePath, basePath.size, "scripts/items/%s", relPath);
 			bases.PushString(basePath);
 		}
 		delete file;
@@ -209,7 +203,7 @@ void AddSourceWithBases(ArrayList files, StringMap seen, const char[] path)
 
 	for (int i = 0; i < bases.Length; i++)
 	{
-		bases.GetString(i, basePath, sizeof(basePath));
+		bases.GetString(i, basePath, basePath.size);
 		if (strcmp(basePath, "scripts/items/items_game.txt") != 0)
 		{
 			AddSourceWithBases(files, seen, basePath);
@@ -224,9 +218,7 @@ void MergeSection(KeyValues kv, JSONObject entries, const char[] section, bool b
 {
 	kv.Rewind();
 	if (!kv.JumpToKey(section))
-	{
 		return;
-	}
 
 	bool inAttributes = (strcmp(section, "attributes") == 0);
 
@@ -235,7 +227,7 @@ void MergeSection(KeyValues kv, JSONObject entries, const char[] section, bool b
 		char entryName[64], jsonKey[64];
 		do
 		{
-			kv.GetSectionName(entryName, sizeof(entryName));
+			kv.GetSectionName(entryName, entryName.size);
 
 			/* Check if section key is an integer (defindex). */
 			int defindex;
@@ -243,15 +235,15 @@ void MergeSection(KeyValues kv, JSONObject entries, const char[] section, bool b
 
 			if (byName)
 			{
-				kv.GetString("name", jsonKey, sizeof(jsonKey));
+				kv.GetString("name", jsonKey, jsonKey.size);
 				if (jsonKey[0] == '\0')
 				{
-					IntToString(defindex, jsonKey, sizeof(jsonKey));
+					IntToString(defindex, jsonKey, jsonKey.size);
 				}
 			}
 			else
 			{
-				strcopy(jsonKey, sizeof(jsonKey), entryName);
+				strcopy(jsonKey, jsonKey.size, entryName);
 			}
 
 			JSONObject entry = new JSONObject();
@@ -275,15 +267,13 @@ void MergeSection(KeyValues kv, JSONObject entries, const char[] section, bool b
 bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 {
 	if (!kv.GotoFirstSubKey(false))
-	{
 		return false;
-	}
 
 	char fieldName[64], name[64], subValue[16], value[1024], namesArr[9][32];
 	bool any = false;
 	do
 	{
-		kv.GetSectionName(fieldName, sizeof(fieldName));
+		kv.GetSectionName(fieldName, fieldName.size);
 
 		static const char nameListFields[][32] =
 		{
@@ -293,7 +283,7 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 		};
 
 		bool isNameList = false;
-		for (int i = 0; i < sizeof(nameListFields); i++)
+		for (int i = 0; i < nameListFields.size; i++)
 		{
 			if (strcmp(fieldName, nameListFields[i]) == 0)
 			{
@@ -309,8 +299,8 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 			{
 				do
 				{
-					kv.GetSectionName(name, sizeof(name));
-					kv.GetString(NULL_STRING, subValue, sizeof(subValue));
+					kv.GetSectionName(name, name.size);
+					kv.GetString(NULL_STRING, subValue, subValue.size);
 					if (subValue[0] != '\0' && strcmp(subValue, "0") != 0)
 					{
 						names.PushString(name);
@@ -321,8 +311,8 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 			}
 			else
 			{
-				kv.GetString(NULL_STRING, value, sizeof(value));
-				int count = ExplodeString(value, " ", namesArr, sizeof(namesArr), sizeof(namesArr[]), true);
+				kv.GetString(NULL_STRING, value, value.size);
+				int count = ExplodeString(value, " ", namesArr, namesArr.size, sizeof(namesArr[]), true);
 				for (int i = 0; i < count; i++)
 				{
 					if (strcmp(namesArr[i], "0") != 0)
@@ -345,7 +335,7 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 			{
 				do
 				{
-					kv.GetSectionName(name, sizeof(name));
+					kv.GetSectionName(name, name.size);
 					int dummy;
 					if (StringToIntEx(name, dummy) != strlen(name))
 					{
@@ -390,11 +380,9 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 		}
 
         if (strcmp(fieldName, "name") == 0)
-        {
             continue;
-        }
 
-        kv.GetString(NULL_STRING, value, sizeof(value));
+        kv.GetString(NULL_STRING, value, value.size);
         if (value[0] != '\0')
         {
             if (inAttributes)
@@ -428,9 +416,7 @@ bool KvNodeToObject(KeyValues kv, JSONObject obj, bool inAttributes = false)
 void KvNodeToArray(KeyValues kv, JSONArray arr, bool inAttributes)
 {
 	if (!kv.GotoFirstSubKey(false))
-	{
 		return;
-	}
 
 	char name[64], value[1024];
 	do
@@ -443,7 +429,7 @@ void KvNodeToArray(KeyValues kv, JSONArray arr, bool inAttributes)
 			{
 				do
 				{
-					kv.GetSectionName(name, sizeof(name));
+					kv.GetSectionName(name, name.size);
 					int dummy;
 					if (StringToIntEx(name, dummy) != strlen(name))
 					{
@@ -478,7 +464,7 @@ void KvNodeToArray(KeyValues kv, JSONArray arr, bool inAttributes)
 			continue;
 		}
 
-		kv.GetString(NULL_STRING, value, sizeof(value));
+		kv.GetString(NULL_STRING, value, value.size);
 		if (value[0] != '\0')
 		{
 			PushFieldValue(kv, arr, value, inAttributes);
@@ -491,38 +477,41 @@ void KvNodeToArray(KeyValues kv, JSONArray arr, bool inAttributes)
 
 void SetFieldValue(KeyValues kv, JSONObject obj, const char[] key, const char[] value, bool inAttributes)
 {
-	KvDataTypes type = kv.GetDataType(NULL_STRING);
-	if (inAttributes)
-	{
-		switch (type)
-		{
-			case KvData_Int, KvData_Float:
-			{
-				obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
-			}
-		}
-	}
-	else if (!inAttributes)
-	{
-		switch (type)
-		{
-			case KvData_Int:
-			{
-				obj.SetInt(key, kv.GetNum(NULL_STRING, 0));
-			}
-			case KvData_Float:
-			{
-				obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
-			}
-		}
-	}
-	else
-	{
+    KvDataTypes type = kv.GetDataType(NULL_STRING);
+    if (inAttributes)
+    {
+        switch (type)
+        {
+            case KvData_Int, KvData_Float:
+            {
+                obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
+            }
+        }
+    }
+    else if (!inAttributes)
+    {
+        switch (type)
+        {
+            case KvData_Int:
+            {
+                obj.SetInt(key, kv.GetNum(NULL_STRING, 0));
+            }
+            case KvData_Float:
+            {
+                obj.SetFloat(key, kv.GetFloat(NULL_STRING, 0.0));
+            }
+            default:
+            {
+                obj.SetString(key, value);
+            }
+        }
+    }
+    else
+    {
 		obj.SetString(key, value);
 	}
 }
 
-/** Pushes a leaf scalar onto an array (same typing rules as SetFieldValue). */
 void PushFieldValue(KeyValues kv, JSONArray arr, const char[] value, bool inAttributes)
 {
 	KvDataTypes type = kv.GetDataType(NULL_STRING);
@@ -567,31 +556,23 @@ void LoadSchema()
 void BuildSchemaMap(JSONObject root, const char[] section, StringMap map, IntMap mapByDef, IntMap classes, bool isItems)
 {
 	if (!root.HasKey(section))
-	{
 		return;
-	}
 
 	JSONObject obj = view_as<JSONObject>(root.Get(section));
 	if (obj == null)
-	{
 		return;
-	}
 
 	JSONObjectKeys keys = obj.Keys();
-	char key[64], className[64];
+	char key[64], classname[64];
 
-	while (keys.ReadKey(key, sizeof(key)))
+	while (keys.ReadKey(key, key.size))
 	{
 		if (!obj.HasKey(key))
-		{
 			continue;
-		}
 
 		JSONObject entry = view_as<JSONObject>(obj.Get(key));
 		if (entry == null)
-		{
 			continue;
-		}
 
 		if (!entry.HasKey("defindex"))
 		{
@@ -607,9 +588,9 @@ void BuildSchemaMap(JSONObject root, const char[] section, StringMap map, IntMap
 
 		if (isItems)
 		{
-			if (ResolveClassName(root, key, className, sizeof(className)))
+			if (ResolveClassName(root, key, classname, classname.size))
 			{
-				classes.SetString(defindex, className);
+				classes.SetString(defindex, classname);
 			}
 		}
 
@@ -643,7 +624,7 @@ bool ReadClassName(JSONObject obj, char[] buffer, int maxlen)
 		"base_item_name",
 		"name"
 	};
-	for (int i = 0; i < sizeof(keys); i++)
+	for (int i = 0; i < keys.size; i++)
 	{
 		if (obj.GetString(keys[i], buffer, maxlen) && buffer[0] != '\0')
 		{
@@ -672,9 +653,7 @@ bool ReadClassName(JSONObject obj, char[] buffer, int maxlen)
 bool ResolveClassName(JSONObject root, const char[] itemName, char[] buffer, int maxlen)
 {
 	if (root == null || !root.HasKey("items"))
-	{
 		return false;
-	}
 
 	JSONObject items = view_as<JSONObject>(root.Get("items"));
 	JSONObject item = null;
@@ -702,7 +681,7 @@ bool ResolveClassName(JSONObject root, const char[] itemName, char[] buffer, int
 	}
 
 	char prefab[64];
-	if (!found && item != null && item.GetString("prefab", prefab, sizeof(prefab)))
+	if (!found && item != null && item.GetString("prefab", prefab, prefab.size))
 	{
 		int space = FindCharInString(prefab, ' ');
 		if (space != -1)
@@ -731,7 +710,7 @@ bool ResolveClassName(JSONObject root, const char[] itemName, char[] buffer, int
 		found = true;
 	}
 
-	if (!found && item != null && item.GetString("prefab", prefab, sizeof(prefab)))
+	if (!found && item != null && item.GetString("prefab", prefab, prefab.size))
 	{
 		int space = FindCharInString(prefab, ' ');
 		if (space != -1)
@@ -770,9 +749,7 @@ bool ResolveClassName(JSONObject root, const char[] itemName, char[] buffer, int
 void RemoveWeaponFromPlayer(int client, int weapon)
 {
 	if (!IsValidEntity(weapon))
-	{
 		return;
-	}
 
 	int extraWearable = GetEntPropEnt(weapon, Prop_Send, "m_hExtraWearable");
 	if (extraWearable != -1 && IsValidEntity(extraWearable))
@@ -792,9 +769,7 @@ void RemoveWeaponFromPlayer(int client, int weapon)
 bool LookupNameByDef(IntMap mapByDef, int defindex, char[] buffer, int maxlen)
 {
 	if (mapByDef == null)
-	{
 		return false;
-	}
 
 	return mapByDef.GetString(defindex, buffer, maxlen);
 }
@@ -802,15 +777,11 @@ bool LookupNameByDef(IntMap mapByDef, int defindex, char[] buffer, int maxlen)
 int LookupDefByName(StringMap map, const char[] name)
 {
 	if (map == null)
-	{
 		return -1;
-	}
 
 	int defindex;
 	if (map.GetValue(name, defindex))
-	{
 		return defindex;
-	}
 
 	return -1;
 }
@@ -819,7 +790,7 @@ int LookupDefByName(StringMap map, const char[] name)
 int Native_FindItemByDefIndex(Handle plugin, int numParams)
 {
 	char name[64];
-	if (LookupNameByDef(g_hItemsByDef, GetNativeCell(1), name, sizeof(name)))
+	if (LookupNameByDef(g_hItemsByDef, GetNativeCell(1), name, name.size))
 	{
 		SetNativeString(2, name, GetNativeCell(3));
 		return true;
@@ -832,7 +803,7 @@ int Native_FindItemByDefIndex(Handle plugin, int numParams)
 int Native_FindAttributeByDefIndex(Handle plugin, int numParams)
 {
 	char name[64];
-	if (LookupNameByDef(g_hAttributesByDef, GetNativeCell(1), name, sizeof(name)))
+	if (LookupNameByDef(g_hAttributesByDef, GetNativeCell(1), name, name.size))
 	{
 		SetNativeString(2, name, GetNativeCell(3));
 		return true;
@@ -845,14 +816,14 @@ int Native_FindAttributeByDefIndex(Handle plugin, int numParams)
 int Native_FindItemByName(Handle plugin, int numParams)
 {
 	char name[64];
-	GetNativeString(1, name, sizeof(name));
+	GetNativeString(1, name, name.size);
 	return LookupDefByName(g_hItems, name);
 }
 
 int Native_FindAttributeByName(Handle plugin, int numParams)
 {
 	char name[64];
-	GetNativeString(1, name, sizeof(name));
+	GetNativeString(1, name, name.size);
 	return LookupDefByName(g_hAttributes, name);
 }
 
@@ -861,10 +832,10 @@ int Native_GetClassName(Handle plugin, int numParams)
 	int defindex = GetNativeCell(1);
 	int maxlen = GetNativeCell(3);
 
-	char className[64];
-	if (g_hItemClasses != null && g_hItemClasses.GetString(defindex, className, sizeof(className)))
+	char classname[64];
+	if (g_hItemClasses != null && g_hItemClasses.GetString(defindex, classname, classname.size))
 	{
-		SetNativeString(2, className, maxlen);
+		SetNativeString(2, classname, maxlen);
 		return true;
 	}
 
@@ -877,12 +848,12 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 	int client = GetNativeCell(1);
 
 	char itemName[64];
-	GetNativeString(2, itemName, sizeof(itemName));
+	GetNativeString(2, itemName, itemName.size);
 
 	char itemClass[64];
 	if (numParams >= 3)
 	{
-		GetNativeString(3, itemClass, sizeof(itemClass));
+		GetNativeString(3, itemClass, itemClass.size);
 	}
 
 	int defindex = -1;
@@ -892,14 +863,10 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 	}
 
 	if (client <= 0 || client > MaxClients || !IsClientInGame(client))
-	{
 		return -1;
-	}
 
 	if (itemName[0] == '\0')
-	{
 		return -1;
-	}
 
 	/* Resolve the item's defindex. */
 	if (defindex < 0)
@@ -910,74 +877,80 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 			CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] defindex: \x04%d", itemName, defindex);
 		}
 		if (defindex < 0)
-		{
 			return -1;
-		}
 	}
 
-	char className[64];
+	char classname[64];
 	if (itemClass[0] != '\0')
 	{
-		strcopy(className, sizeof(className), itemClass);
+		strcopy(classname, classname.size, itemClass);
 	}
-	else if (g_hItemClasses == null || !g_hItemClasses.GetString(defindex, className, sizeof(className)))
+	else if (g_hItemClasses == null || !g_hItemClasses.GetString(defindex, classname, classname.size))
 	{
-		strcopy(className, sizeof(className), itemName);
-		for (int i = 0; className[i] != '\0'; i++)
+		strcopy(classname, classname.size, itemName);
+		for (int i = 0; classname[i] != '\0'; i++)
 		{
-			className[i] = CharToLower(className[i]);
+			classname[i] = CharToLower(classname[i]);
 		}
 	}
 
-	if (StrEqual(className, "saxxy", false))
+	int class = GetEntProp(client, Prop_Send, "m_iClass");
+	if (StrEqual(classname, "saxxy"))
 	{
-		int class = GetEntProp(client, Prop_Send, "m_iClass");
 		switch (class)
 		{
-			case 1: strcopy(className, sizeof(className), "tf_weapon_bat");
-			case 3: strcopy(className, sizeof(className), "tf_weapon_shovel");
-			//case 7: strcopy(className, sizeof(className), "tf_weapon_fireaxe");
-			case 4: strcopy(className, sizeof(className), "tf_weapon_bottle");
-			//case 6: strcopy(className, sizeof(className), "tf_weapon_fireaxe");
-			case 9: strcopy(className, sizeof(className), "tf_weapon_wrench");
-			case 5: strcopy(className, sizeof(className), "tf_weapon_bonesaw");
-			case 2: strcopy(className, sizeof(className), "tf_weapon_club");
-			case 8: strcopy(className, sizeof(className), "tf_weapon_knife");
+			case 1: strcopy(classname, classname.size, "tf_weapon_bat");
+			case 3: strcopy(classname, classname.size, "tf_weapon_shovel");
+			//case 7: strcopy(classname, classname.size, "tf_weapon_fireaxe");
+			case 4: strcopy(classname, classname.size, "tf_weapon_bottle");
+			//case 6: strcopy(classname, classname.size, "tf_weapon_fireaxe");
+			case 9: strcopy(classname, classname.size, "tf_weapon_wrench");
+			case 5: strcopy(classname, classname.size, "tf_weapon_bonesaw");
+			case 2: strcopy(classname, classname.size, "tf_weapon_club");
+			case 8: strcopy(classname, classname.size, "tf_weapon_knife");
 			case 10:
 			{
 				if (strcmp(g_GameDir, "tf2classified") == 0)
 				{
-					strcopy(className, sizeof(className), "tf2c_weapon_umbrella");
+					strcopy(classname, classname.size, "tf2c_weapon_umbrella");
 				}
 				else
 				{
-					strcopy(className, sizeof(className), "tf_weapon_fireaxe");
+					strcopy(classname, classname.size, "tf_weapon_fireaxe");
 				}
 			}
-			default: strcopy(className, sizeof(className), "tf_weapon_fireaxe");
+			default: strcopy(classname, classname.size, "tf_weapon_fireaxe");
+		}
+	}
+	else if (StrEqual(classname, "tf_weapon_shotgun"))
+	{
+		switch (class)
+		{
+			case 3: strcopy(classname, classname.size, "tf_weapon_shotgun_soldier");
+			case 7: strcopy(classname, classname.size, "tf_weapon_shotgun_pyro");
+			case 6: strcopy(classname, classname.size, "tf_weapon_shotgun_hwg");
+			default: strcopy(classname, classname.size, "tf_weapon_shotgun_primary");
 		}
 	}
 
 	if (g_Convars[debug_prints].BoolValue)
-		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] classname: \x04%s", itemName, className);
+		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] classname: \x04%s", itemName, classname);
 
 	ArrayList loadout = new ArrayList();
 	for (int i = 0; i < MAX_WEAPONS; i++)
 	{
 		int weapon = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
 		if (weapon == -1 || !IsValidEntity(weapon))
-		{
 			continue;
-		}
 
 		loadout.Push(weapon);
 	}
 
-	int entity = CreateEntityByName(className);
+	int entity = CreateEntityByName(classname);
 	if (entity == -1)
 	{
 		if (g_Convars[debug_prints].BoolValue)
-			CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Failed to create '\x04%s\x01' entity.", itemName, className);
+			CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Failed to create '\x04%s\x01' entity.", itemName, classname);
 		
 		delete loadout;
 		return -1;
@@ -990,10 +963,10 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 	SetEntPropEnt(entity, Prop_Data, "m_hOwner", client);
 	
 	if (g_Convars[debug_prints].BoolValue)
-		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Created entity \x04%d\x01 with: defindex \x04%d\x01, classname \x04%s\x01, level \x04%d\x01, initialized \x04%d\x01, validated \x04%d\x01, owner \x04%N", itemName, entity, GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex"), className, GetEntProp(entity, Prop_Send, "m_iEntityLevel"), GetEntProp(entity, Prop_Send, "m_bInitialized"), GetEntProp(entity, Prop_Send, "m_bValidatedAttachedEntity"), GetEntPropEnt(entity, Prop_Data, "m_hOwner"));
+		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Created entity \x04%d\x01 with: defindex \x04%d\x01, classname \x04%s\x01, level \x04%d\x01, initialized \x04%d\x01, validated \x04%d\x01, owner \x04%N", itemName, entity, GetEntProp(entity, Prop_Send, "m_iItemDefinitionIndex"), classname, GetEntProp(entity, Prop_Send, "m_iEntityLevel"), GetEntProp(entity, Prop_Send, "m_bInitialized"), GetEntProp(entity, Prop_Send, "m_bValidatedAttachedEntity"), GetEntPropEnt(entity, Prop_Data, "m_hOwner"));
 
 	char scriptFile[PLATFORM_MAX_PATH];
-	FormatEx(scriptFile, sizeof(scriptFile), "scripts/%s.txt", className);
+	FormatEx(scriptFile, scriptFile.size, "scripts/%s.txt", classname);
 	
 	if (g_Convars[debug_prints].BoolValue)
 		CPrintToChat(client, "[\x03tf2itemschema\x01 | \x05%s\x01] Looking for script file: \x04%s\x01", itemName, scriptFile);
@@ -1015,8 +988,8 @@ int Native_GiveNamedItem(Handle plugin, int numParams)
 		int maxAmmo = kv.GetNum("MaxAmmo", -1);
 
 		char primaryAmmo[32], secondaryAmmo[32];
-		kv.GetString("primary_ammo", primaryAmmo, sizeof(primaryAmmo), "None");
-		kv.GetString("secondary_ammo", secondaryAmmo, sizeof(secondaryAmmo), "None");
+		kv.GetString("primary_ammo", primaryAmmo, primaryAmmo.size, "None");
+		kv.GetString("secondary_ammo", secondaryAmmo, secondaryAmmo.size, "None");
 
 		if (maxAmmo != -1)
 		{
@@ -1088,31 +1061,23 @@ int Native_RemoveItem(Handle plugin, int numParams)
 	int client = GetNativeCell(1);
 
 	char itemName[64];
-	GetNativeString(2, itemName, sizeof(itemName));
+	GetNativeString(2, itemName, itemName.size);
 
 	if (client <= 0 || client > MaxClients || !IsClientInGame(client))
-	{
 		return false;
-	}
 
 	int defindex = LookupDefByName(g_hItems, itemName);
 	if (defindex < 0)
-	{
 		return false;
-	}
 
 	for (int i = 0; i < 48; i++)
 	{
 		int weapon = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
 		if (weapon == -1 || !IsValidEntity(weapon))
-		{
 			continue;
-		}
 
 		if (GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex") != defindex)
-		{
 			continue;
-		}
 
 		RemoveWeaponFromPlayer(client, weapon);
 		return true;
@@ -1126,18 +1091,14 @@ int Native_RemoveAllItems(Handle plugin, int numParams)
 	int client = GetNativeCell(1);
 
 	if (client <= 0 || client > MaxClients || !IsClientInGame(client))
-	{
 		return false;
-	}
 
 	bool removed = false;
 	for (int i = 0; i < 48; i++)
 	{
 		int weapon = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
 		if (weapon == -1 || !IsValidEntity(weapon))
-		{
 			continue;
-		}
 
 		RemoveWeaponFromPlayer(client, weapon);
 		removed = true;
@@ -1164,17 +1125,15 @@ int Native_GetPlayerWeapons(Handle plugin, int numParams)
 	{
 		int weapon = GetEntPropEnt(client, Prop_Send, "m_hMyWeapons", i);
 		if (weapon == -1 || !IsValidEntity(weapon))
-		{
 			continue;
-		}
 
 		int defindex = GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex");
 
 		if (useNames)
 		{
-			if (defindex < 0 || !LookupNameByDef(g_hItemsByDef, defindex, name, sizeof(name)))
+			if (defindex < 0 || !LookupNameByDef(g_hItemsByDef, defindex, name, name.size))
 			{
-				IntToString(defindex, name, sizeof(name));
+				IntToString(defindex, name, name.size);
 			}
 
 			weapons.PushString(name);
