@@ -659,24 +659,24 @@ public Action Command_AddAttribute(int client, int args)
         if (!scope)
             continue;
 
-        bool isPlayer = (0 < entity && entity <= MaxClients);
-        int function;
+        bool isPlayer = (0 < targets[i] && targets[i] <= MaxClients);
+        int call;
         if (isStringValue)
         {
-            function = isPlayer ? AddCustomAttributeString : AddAttributeString;
+            call = isPlayer ? AddCustomAttributeString : AddAttributeString;
         }
         else
         {
-            function = isPlayer ? AddCustomAttribute : AddAttribute;
+            call = isPlayer ? AddCustomAttribute : AddAttribute;
         }
 
         if (isStringValue)
         {
-            g_ScriptCalls[function].ExecuteInScope(scope, attrName, valueArg, duration);
+            g_ScriptCalls[call].ExecuteInScope(scope, attrName, valueArg, duration);
         }
         else
         {
-            g_ScriptCalls[function].ExecuteInScope(scope, attrName, floatValue, duration);
+            g_ScriptCalls[call].ExecuteInScope(scope, attrName, floatValue, duration);
         }
     }
 
@@ -745,18 +745,18 @@ public Action Command_RemoveAttribute(int client, int args)
         if (!scope)
             continue;
 
-        bool isPlayer = (0 < entity && entity <= MaxClients);
-        int function;
+        bool isPlayer = (0 < targets[i] && targets[i] <= MaxClients);
+        int call;
         if (isStringName)
         {
-            function = isPlayer ? RemoveCustomAttributeString : RemoveAttributeString;
+            call = isPlayer ? RemoveCustomAttributeString : RemoveAttributeString;
         }
         else
         {
-            function = isPlayer ? RemoveCustomAttribute : RemoveAttribute;
+            call = isPlayer ? RemoveCustomAttribute : RemoveAttribute;
         }
 
-        g_ScriptCalls[function].ExecuteInScope(scope, attrName);
+        g_ScriptCalls[call].ExecuteInScope(scope, attrName);
     }
 
     if (targetCount > 1)
@@ -822,22 +822,22 @@ public Action Command_GetAttribute(int client, int args)
         if (!scope)
             continue;
 
-        bool isPlayer = (0 < entity && entity <= MaxClients);
-        int function;
+        bool isPlayer = (0 < targets[i] && targets[i] <= MaxClients);
+        int call;
         if (isStringName)
         {
-            function = isPlayer ? GetCustomAttributeString : GetAttributeString;
+            call = isPlayer ? GetCustomAttributeString : GetAttributeString;
         }
         else
         {
-            function = isPlayer ? GetCustomAttribute : GetAttribute;
+            call = isPlayer ? GetCustomAttribute : GetAttribute;
         }
 
-        g_ScriptCalls[function].ExecuteInScope(scope, attrName, defaultValue);
+        g_ScriptCalls[call].ExecuteInScope(scope, attrName, defaultValue);
         
-        float value = g_ScriptCalls[function].GetReturnFloat();
+        float value = g_ScriptCalls[call].GetReturnFloat();
         
-        CReplyToCommandEx(client, entity, PLUGIN_PREFIX ... " Attribute \x05%s\x01 for \x03%N: \x04%.3f", attrName, entity, value);
+        CReplyToCommandEx(client, targets[i], PLUGIN_PREFIX ... " Attribute \x05%s\x01 for \x03%N: \x04%.3f", attrName, targets[i], value);
     }
 
     return Plugin_Handled;
