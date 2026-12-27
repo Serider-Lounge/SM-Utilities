@@ -1,3 +1,6 @@
+.*
+!.github
+
 *.inc
 !include/smutils/**
 !tf2itemschema*
@@ -8,7 +11,7 @@
 *.bat
 *.sh
 
-// Ignore some random plugins that are in this repo for convenience
+// Ignore some random plugins that are in my local workspace for convenience
 *nuke*
 *sm_classutils*
 *custom_players*
