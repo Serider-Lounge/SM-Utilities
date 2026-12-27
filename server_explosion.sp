@@ -24,7 +24,7 @@ public Plugin myinfo =
     name = "Imminent Server Explosion",
     author = "Breadd~, Heapons",
     description = "Flashes screen, plays alarm, triggers explosion, then executes a command.",
-    version = "26w42a",
+    version = "26w53a",
     url = "https://github.com/Serider-Lounge/SM-Utilities"
 };
 
@@ -57,7 +57,7 @@ void LoadPresets()
     g_hPresets = new KeyValues("Presets");
 
     char path[PLATFORM_MAX_PATH];
-    BuildPath(Path_SM, path, sizeof(path), "configs/server_explosion/presets.cfg");
+    BuildPath(Path_SM, path, path.size, "configs/server_explosion/presets.cfg");
 
     LogMessage("[Server Explosion] Attempting to load presets from: %s", path);
     
@@ -75,7 +75,7 @@ void LoadPresets()
         do
         {
             char keyName[64];
-            g_hPresets.GetSectionName(keyName, sizeof(keyName));
+            g_hPresets.GetSectionName(keyName, keyName.size);
             LogMessage("[Server Explosion] Found preset: %s", keyName);
         }
         while (g_hPresets.GotoNextKey());
@@ -106,20 +106,20 @@ bool LoadPresetValues(const char[] presetName)
 
     LogMessage("[Server Explosion] Found preset '%s', loading values...", presetName);
 
-    g_hPresets.GetString("sound_alarm",     g_sSoundAlarm,     sizeof(g_sSoundAlarm),     "ambient/alarms/klaxon1.wav");
-    g_hPresets.GetString("sound_explosion", g_sSoundExplosion, sizeof(g_sSoundExplosion), "ambient/explosions/explode_1.wav");
+    g_hPresets.GetString("sound_alarm",     g_sSoundAlarm,     g_sSoundAlarm.size,     "ambient/alarms/klaxon1.wav");
+    g_hPresets.GetString("sound_explosion", g_sSoundExplosion, g_sSoundExplosion.size, "ambient/explosions/explode_1.wav");
     g_iMaxFlashes        = g_hPresets.GetNum("max_flashes", 3);
     g_fFlashInterval     = g_hPresets.GetFloat("flash_interval", 1.0);
     g_fExplosionDuration = g_hPresets.GetFloat("duration", 0.25);
-    g_hPresets.GetString("execute_command", g_sExecuteCommand, sizeof(g_sExecuteCommand), "_restart");
-    g_hPresets.GetString("text_display",    g_sTextDisplay,    sizeof(g_sTextDisplay),    "SERVER EXPLOSION IMMINENT");
+    g_hPresets.GetString("execute_command", g_sExecuteCommand, g_sExecuteCommand.size, "_restart");
+    g_hPresets.GetString("text_display",    g_sTextDisplay,    g_sTextDisplay.size,    "SERVER EXPLOSION IMMINENT");
 
     char colorStr[32];
 
-    g_hPresets.GetString("bg_color", colorStr, sizeof(colorStr), "255 0 0 100");
+    g_hPresets.GetString("bg_color", colorStr, colorStr.size, "255 0 0 100");
     ParseColorString(colorStr, g_iBgColor);
 
-    g_hPresets.GetString("bg_color_fade", colorStr, sizeof(colorStr), "255 255 255 255");
+    g_hPresets.GetString("bg_color_fade", colorStr, colorStr.size, "255 255 255 255");
     ParseColorString(colorStr, g_iBgColorFade);
 
     g_hPresets.Rewind();
@@ -146,11 +146,11 @@ public Action Command_Explode(int client, int args)
 
     if (args >= 1)
     {
-        GetCmdArg(1, presetName, sizeof(presetName));
+        GetCmdArg(1, presetName, presetName.size);
     }
     else
     {
-        strcopy(presetName, sizeof(presetName), "default");
+        strcopy(presetName, presetName.size, "default");
     }
 
     if (!LoadPresetValues(presetName))
@@ -246,7 +246,7 @@ void PerformWarningEffect()
         {
             EmitSoundToClient(i, g_sSoundAlarm);
 
-            FormatEx(textDisplay, sizeof(textDisplay), "%T", g_sTextDisplay, i);
+            FormatEx(textDisplay, textDisplay.size, "%T", g_sTextDisplay, i);
             ShowHudText(i, -1, textDisplay);
 
             // Colored Flash
