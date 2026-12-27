@@ -48,6 +48,7 @@ jobs:
           git clone --depth 1 https://github.com/srcdslab/sm-ext-ripext.git
           git clone --depth 1 https://github.com/APGRoboCop/rcbot2.git
           git clone --depth 1 https://github.com/caxanga334/NavBot.git
+          git clone --depth 1 https://github.com/Mikusch/vscript-ext.git
 
           cp -R sourcepawn-navmesh/addons/sourcemod/scripting/include/. include/
           cp -R Multi-Colors/addons/sourcemod/scripting/include/. include/
@@ -55,6 +56,7 @@ jobs:
           cp -R sm-ext-ripext/pawn/scripting/include/. include/
           cp -R rcbot2/scripting/include/. include/
           cp -R NavBot/scripting/include/. include/
+          cp -R vscript-ext/include/. include/
 
       - name: Compile plugins
         run: |

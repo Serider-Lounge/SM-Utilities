@@ -102,8 +102,6 @@ public void Event_PlayerUpdate(Event event, const char[] name, bool dontBroadcas
 // player_spawn
 public void Event_PlayerSpawn(Event event, const char[] name, bool dontBroadcast)
 {
-    int client = GetClientOfUserId(event.GetInt("userid"));
-
     // Bot Quota
     MaintainBotQuota();
 }

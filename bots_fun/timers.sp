@@ -213,6 +213,7 @@ public Action Timer_MaintainBotQuota(Handle timer)
             }
         }
     }
+    return Plugin_Continue;
 }
 
 public void Timer_SetBotName(Handle timer, int userid)
